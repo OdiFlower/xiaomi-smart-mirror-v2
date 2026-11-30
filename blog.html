@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beauty & Style Journal — Xiaomi Smart Living Blog</title>
-  <meta name="description" content="Expert skincare routines, beauty tech guides, and smart wardrobe styling tips from the Xiaomi Smart Living team and guest dermatologists.">
+  <title>Blog &amp; Guides — Xiaomi Smart Living Journal</title>
+  <meta name="description" content="Skincare science, AI Virtual Try-On styling guides, and Mijia smart home automation tips from the Xiaomi Smart Living team.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/2/29/Xiaomi_logo.svg">
 </head>
 <body>
 
-  <!-- Navigation -->
+  <!-- Unified English Navigation -->
   <nav class="navbar">
     <div class="nav-container">
-      <a href="index.html" class="nav-logo">
+      <a href="index.html" class="nav-logo" title="Xiaomi Smart Living">
         <span class="mi-badge">mi</span>
-        <span>Xiaomi Smart Living</span>
+        <span class="nav-brand-text">Xiaomi Smart Living</span>
       </a>
 
       <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html">Store</a></li>
         <li><a href="product.html">Smart Mirror</a></li>
-        <li><a href="blog.html" class="active">Beauty & Style Blog</a></li>
-        <li><a href="events.html">Events & Pop-Ups</a></li>
-        <li><a href="contact.html">Support & Stores</a></li>
+        <li><a href="blog.html" class="active">Blog &amp; Guides</a></li>
+        <li><a href="events.html">Events &amp; Pop-Ups</a></li>
+        <li><a href="contact.html">Support</a></li>
       </ul>
 
       <div class="nav-actions">
-        <a href="product.html#pricing" class="btn-primary">Pre-Order (15% Off)</a>
+        <a href="product.html#pricing" class="btn-primary nav-cta-btn">Pre-Order (15% Off)</a>
         <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
       </div>
     </div>
@@ -37,8 +37,8 @@
   <section style="padding-top: 130px; padding-bottom: 60px; background: var(--bg-cream); text-align: center;">
     <div class="container" style="max-width: 760px;">
       <div class="hero-tag">The Smart Living Journal</div>
-      <h1 style="font-size: 3rem; margin-bottom: 16px;">Science-Backed Beauty & Effortless Style</h1>
-      <p style="font-size: 1.1rem; color: var(--text-muted);">Practical morning rituals, skincare science, and intelligent styling advice curated by certified dermatologists and beauty creators.</p>
+      <h1 style="font-size: 3rem; margin-bottom: 16px;">Science-Backed Beauty &amp; Effortless Style</h1>
+      <p style="font-size: 1.1rem; color: var(--text-muted);">Practical morning rituals, computer vision accuracy breakdowns, and Mijia smart-home guides built for busy urban routines.</p>
     </div>
   </section>
 
@@ -49,8 +49,8 @@
         <img src="assets/hero-lifestyle.jpg" alt="Featured Article: AI Virtual Try-On" style="width: 100%; height: 100%; object-fit: cover;">
         <div style="padding: 48px; display: flex; flex-direction: column; justify-content: center;">
           <div style="color: var(--xiaomi-orange); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">Editor's Pick • Smart Styling</div>
-          <h2 style="font-size: 2.2rem; margin-bottom: 16px; line-height: 1.25;">AI Virtual Try-On: How Smart Mirrors Mix & Match Outfits Without Changing Clothes</h2>
-          <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 24px; line-height: 1.6;">From instant style mix-and-matching to weather-tailored recommendations, discover how computer vision on your vanity mirror saves 20 minutes of morning wardrobe stress without needing a separate mobile app.</p>
+          <h2 style="font-size: 2.2rem; margin-bottom: 16px; line-height: 1.25;">AI Virtual Try-On: How Smart Mirrors Mix &amp; Match Outfits Without Changing Clothes</h2>
+          <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 24px; line-height: 1.6;">From instant style mix-and-matching to weather-tailored recommendations, discover how on-device computer vision cuts 15 minutes of morning wardrobe stress without needing a separate mobile app.</p>
           <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 24px;">
             <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--blush-accent); display: flex; align-items: center; justify-content: center; font-weight: 700;">MJ</div>
             <div>
@@ -66,49 +66,49 @@
     </div>
   </section>
 
-  <!-- Blog Grid (SEO Engine) -->
+  <!-- Blog Grid (SEO Engine with Working Topic Filters) -->
   <section style="padding: 60px 0 100px; background: #fff;">
     <div class="container">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 16px;">
-        <h3 style="font-size: 1.8rem;">Latest Articles & Guides</h3>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="mode-tab-btn active" style="padding: 8px 18px; font-size: 0.85rem;">All Topics</button>
-          <button class="mode-tab-btn" style="padding: 8px 18px; font-size: 0.85rem;">Skincare Science</button>
-          <button class="mode-tab-btn" style="padding: 8px 18px; font-size: 0.85rem;">Wardrobe Styling</button>
-          <button class="mode-tab-btn" style="padding: 8px 18px; font-size: 0.85rem;">Smart Home</button>
+        <h3 style="font-size: 1.8rem;">Latest Articles &amp; Guides</h3>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="blog-filter-bar">
+          <button class="mode-tab-btn active" data-blog-filter="all" style="padding: 8px 18px; font-size: 0.85rem;">All Topics</button>
+          <button class="mode-tab-btn" data-blog-filter="skincare" style="padding: 8px 18px; font-size: 0.85rem;">Skincare Science</button>
+          <button class="mode-tab-btn" data-blog-filter="styling" style="padding: 8px 18px; font-size: 0.85rem;">Wardrobe Styling</button>
+          <button class="mode-tab-btn" data-blog-filter="smarthome" style="padding: 8px 18px; font-size: 0.85rem;">Smart Home</button>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;" id="blog-grid">
         <!-- Post 1 -->
-        <article class="feature-card" style="padding: 0; overflow: hidden; background: #fff;">
+        <article class="feature-card blog-card" data-category="skincare" style="padding: 0; overflow: hidden; background: #fff;">
           <img src="assets/skin-analysis.jpg" alt="Skincare Routine" style="height: 220px; width: 100%; object-fit: cover;">
           <div style="padding: 28px;">
             <span style="color: var(--xiaomi-orange); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Skincare Science</span>
             <h4 style="font-size: 1.3rem; margin: 8px 0 12px; line-height: 1.35;">Building a Weather-Responsive Morning Skincare Routine</h4>
-            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">How seasonal humidity drops damage your skin barrier, and how our AI scanner tracks moisture (72%), oil (18%), and pores over time.</p>
+            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">How seasonal humidity shifts affect your skin barrier, and how our AI scanner tracks moisture (72%), oil (18%), and pore clarity daily.</p>
             <span style="font-size: 0.8rem; color: var(--text-light);">Nov 24, 2026 • 5 min read</span>
           </div>
         </article>
 
         <!-- Post 2 -->
-        <article class="feature-card" style="padding: 0; overflow: hidden; background: #fff;">
+        <article class="feature-card blog-card" data-category="smarthome" style="padding: 0; overflow: hidden; background: #fff;">
           <img src="assets/hero-lifestyle.jpg" alt="Voice Smart Home" style="height: 220px; width: 100%; object-fit: cover;">
           <div style="padding: 28px;">
-            <span style="color: var(--xiaomi-orange); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Smart Living</span>
+            <span style="color: var(--xiaomi-orange); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Smart Home</span>
             <h4 style="font-size: 1.3rem; margin: 8px 0 12px; line-height: 1.35;">Voice-Powered Mornings: Syncing Your Vanity with Xiaomi Mijia</h4>
-            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">Voice-control your bedroom lights, check morning traffic, and queue ambient Spotify soundscapes seamlessly without touching your phone.</p>
+            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">Automate bedroom lamps, air conditioning, and your Mijia Aroma Dispenser with a single morning voice scene — no phone juggling needed.</p>
             <span style="font-size: 0.8rem; color: var(--text-light);">Nov 21, 2026 • 4 min read</span>
           </div>
         </article>
 
         <!-- Post 3 -->
-        <article class="feature-card" style="padding: 0; overflow: hidden; background: #fff;">
+        <article class="feature-card blog-card" data-category="styling" style="padding: 0; overflow: hidden; background: #fff;">
           <img src="assets/tabletop-lifestyle.jpg" alt="Studio Light Guide" style="height: 220px; width: 100%; object-fit: cover;">
           <div style="padding: 28px;">
-            <span style="color: var(--xiaomi-orange); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Hardware Craft</span>
-            <h4 style="font-size: 1.3rem; margin: 8px 0 12px; line-height: 1.35;">CRI 95+ vs Normal Light: Why Your Foundation Looks Different Outside</h4>
-            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">The physics behind color rendering index and why bathroom lighting frequently misleads your makeup shade selection.</p>
+            <span style="color: var(--xiaomi-orange); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Wardrobe Styling</span>
+            <h4 style="font-size: 1.3rem; margin: 8px 0 12px; line-height: 1.35;">CRI 95+ vs Standard Light: Why Foundation &amp; Outfit Colors Shift Outdoors</h4>
+            <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">The optics behind color rendering index and why daylight-balanced vanity lighting keeps makeup shades and fabric tones accurate.</p>
             <span style="font-size: 0.8rem; color: var(--text-light);">Nov 18, 2026 • 7 min read</span>
           </div>
         </article>
@@ -121,7 +121,7 @@
     <div class="container" style="max-width: 680px; text-align: center;">
       <div style="font-size: 2.2rem; margin-bottom: 8px;">📖</div>
       <h2 style="font-size: 2.2rem; margin-bottom: 14px;">Download the 2026 Morning Glow Guide</h2>
-      <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 28px;">A 14-page free PDF guide detailing dermatologist-approved morning skincare routines, optimal makeup lighting angles, and smart wardrobe checklists.</p>
+      <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 28px;">A 14-page free PDF guide detailing morning skincare routines, optimal CRI 95+ makeup lighting angles, and smart wardrobe checklists.</p>
       <form class="newsletter-form" style="max-width: 480px; margin: 0 auto;" data-interactive="true">
         <input type="email" class="newsletter-input" style="background: #fff; color: var(--text-main); border: 1px solid var(--border-light);" placeholder="Enter your email address" required>
         <button type="submit" class="newsletter-btn">Get Free PDF</button>
@@ -137,41 +137,59 @@
           <span class="mi-badge">mi</span>
           <span>Xiaomi Smart Living</span>
         </div>
-        <p class="footer-desc">Part of the Xiaomi Mijia Smart Home Ecosystem. Empowering everyday beauty and lifestyle with intelligent hardware.</p>
+        <p class="footer-desc">Part of the Xiaomi "Human × Car × Home" Smart Ecosystem. Empowering everyday beauty and lifestyle with intelligent hardware.</p>
       </div>
 
       <div class="footer-col">
         <h4>Navigation</h4>
         <ul class="footer-links">
-          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html">Store</a></li>
           <li><a href="product.html">Smart Mirror</a></li>
-          <li><a href="blog.html">Beauty & Style Blog</a></li>
-          <li><a href="events.html">Events & Pop-Ups</a></li>
-          <li><a href="contact.html">Store Locator</a></li>
+          <li><a href="blog.html">Blog &amp; Guides</a></li>
+          <li><a href="events.html">Events &amp; Pop-Ups</a></li>
+          <li><a href="contact.html">Support &amp; Stores</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
         <h4>Trending Articles</h4>
         <ul class="footer-links">
-          <li><a href="#">Weather-Proof Skincare</a></li>
-          <li><a href="#">AI Virtual Try-On Guide</a></li>
-          <li><a href="#">CRI 95+ Studio Lighting</a></li>
-          <li><a href="#">AI Personal Assistant</a></li>
+          <li><a href="#blog-grid">Weather-Proof Skincare</a></li>
+          <li><a href="#blog-grid">AI Virtual Try-On Guide</a></li>
+          <li><a href="#blog-grid">CRI 95+ Studio Lighting</a></li>
+          <li><a href="#blog-grid">Mijia Morning Scenes</a></li>
         </ul>
       </div>
 
       <div class="footer-newsletter">
         <h4>Pre-Order Today</h4>
-        <p>Save 15% and get a complimentary Xiaomi Ultrasonic Cleanser with launch batch orders.</p>
+        <p>Save 15% (4,990,000 VND) and get a free Xiaomi InFace Sonic Facial Cleansing Brush.</p>
         <a href="product.html#pricing" class="btn-primary" style="display: block; text-align: center;">Pre-Order Now</a>
       </div>
     </div>
 
     <div class="container footer-bottom">
-      <p>© 2026 Xiaomi Inc. All rights reserved. Assignment 3 Digital Marketing Portfolio.</p>
+      <p>© 2026 Xiaomi Inc. All rights reserved. MKT20032 Digital Marketing Portfolio.</p>
     </div>
   </footer>
+
+  <!-- Floating Chatbot Widget -->
+  <div class="chatbot-trigger" title="Chat with Xiaomi Beauty Assistant">💬</div>
+  <div class="chat-modal">
+    <div class="chat-header">
+      <h4>Mijia Beauty Assistant</h4>
+      <button class="chat-close-btn">✕</button>
+    </div>
+    <div class="chat-body">
+      <div class="chat-bubble bubble-bot">
+        Hello! ✨ Ask me anything about AI skincare diagnostics, virtual try-on accuracy, or Mijia smart home compatibility.
+      </div>
+    </div>
+    <div class="chat-footer">
+      <input type="text" class="chat-input" placeholder="Ask a question...">
+      <button class="chat-send">Send</button>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

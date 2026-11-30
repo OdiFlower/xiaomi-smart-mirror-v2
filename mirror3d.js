@@ -1,8 +1,8 @@
 /**
- * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine
- * Refined radial wing spread, low-angle worm's-eye perspective,
- * clear back-to-back chassis visibility on left & right wings,
- * and smooth interactive 3D rotation.
+ * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine (v2)
+ * Upgraded studio PBR reflections, brushed anodized metal micro-texture,
+ * high-contrast softbox HDRI environment, reflective smoked mirror glass,
+ * and smooth drag/click separation with GA4 telemetry.
  */
 
 (function () {
@@ -10,34 +10,47 @@
 
   let scene, camera, renderer, carouselGroup;
   let isDragging = false;
+  let dragDistance = 0;
   let startX = 0;
   let targetRotationY = 0;
 
-  // Material specifications for the 3 distinct metallic editions
+  // Expose drag state so click handler doesn't misfire after dragging
+  window.__mirrorWasDragged = false;
+
+  // Physically calibrated metallic finishes (zero emissive washout)
   const EDITION_MATERIALS = [
     {
       id: 0,
-      name: "Glacial Silver",
-      metalColor: 0xEEF2F6,
-      metalness: 0.98,
-      roughness: 0.12,
-      emissive: 0x111620
+      name: 'Glacial Silver',
+      metalColor: 0xD9E0E8,
+      metalness: 0.94,
+      roughness: 0.22,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.16,
+      envMapIntensity: 1.75,
+      trimColor: 0xECEFF4
     },
     {
       id: 1,
-      name: "Luxury Rose Gold",
-      metalColor: 0xE69D8F,
-      metalness: 0.94,
-      roughness: 0.18,
-      emissive: 0x2A1512
+      name: 'Luxury Rose Gold',
+      metalColor: 0xDFA08F,
+      metalness: 0.92,
+      roughness: 0.24,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.15,
+      envMapIntensity: 1.65,
+      trimColor: 0xF0C5B8
     },
     {
       id: 2,
-      name: "Obsidian Titanium",
-      metalColor: 0x252529,
-      metalness: 0.92,
-      roughness: 0.22,
-      emissive: 0x08080A
+      name: 'Obsidian Titanium',
+      metalColor: 0x282B32,
+      metalness: 0.90,
+      roughness: 0.26,
+      clearcoat: 0.58,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.95,
+      trimColor: 0x454A54
     }
   ];
 
@@ -57,106 +70,280 @@
     return shape;
   }
 
-  function createMirrorUnit(editionConfig) {
+  // Fine brushed anodized aluminum roughness/bump map
+  function createBrushedMetalTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#B8B8B8';
+    ctx.fillRect(0, 0, 512, 512);
+
+    for (let y = 0; y < 512; y++) {
+      const shade = 155 + Math.floor(Math.random() * 55);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(0, y, 512, 1);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
+  // Subtle smoked mirror glass reflection texture with soft diagonal studio sheen
+  function createMirrorGlassTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    // Deep smoked optical mirror base
+    const baseGrad = ctx.createRadialGradient(256, 235, 30, 256, 256, 330);
+    baseGrad.addColorStop(0, '#1D222D');
+    baseGrad.addColorStop(0.55, '#12161E');
+    baseGrad.addColorStop(1, '#090B10');
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Soft diagonal glass specular reflection streak
+    ctx.save();
+    ctx.translate(256, 256);
+    ctx.rotate(-Math.PI / 5.2);
+
+    const sheen1 = ctx.createLinearGradient(-260, 0, 260, 0);
+    sheen1.addColorStop(0.0, 'rgba(255,255,255,0)');
+    sheen1.addColorStop(0.32, 'rgba(255,255,255,0.03)');
+    sheen1.addColorStop(0.42, 'rgba(255,255,255,0.11)');
+    sheen1.addColorStop(0.49, 'rgba(255,255,255,0.03)');
+    sheen1.addColorStop(0.64, 'rgba(255,255,255,0.06)');
+    sheen1.addColorStop(0.70, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen1;
+    ctx.fillRect(-360, -360, 720, 720);
+    ctx.restore();
+
+    // Soft top-edge ambient studio reflection
+    const topGlow = ctx.createLinearGradient(0, 0, 0, 140);
+    topGlow.addColorStop(0, 'rgba(255, 248, 236, 0.10)');
+    topGlow.addColorStop(1, 'rgba(255, 248, 236, 0)');
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(0, 0, 512, 140);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // High-contrast studio photography softbox environment map
+  // Contrast between dark charcoal studio walls and bright white softboxes makes metal look real.
+  function createStudioEnvironment(renderer) {
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    // Vertical studio dome gradient with real dark horizon contrast
+    const bg = ctx.createLinearGradient(0, 0, 0, 512);
+    bg.addColorStop(0.00, '#F5F7FA'); // Bright ceiling
+    bg.addColorStop(0.18, '#B8C2CE');
+    bg.addColorStop(0.38, '#363D4A'); // Upper studio shadow band
+    bg.addColorStop(0.50, '#1B2028'); // Deep horizon band for crisp metallic reflection
+    bg.addColorStop(0.62, '#3D4450');
+    bg.addColorStop(0.80, '#B5BDC7'); // Tabletop bounce
+    bg.addColorStop(1.00, '#ECEFF4');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Overhead main softbox
+    const drawSoftbox = (x, y, w, h, color, blur) => {
+      ctx.save();
+      ctx.filter = `blur(${blur}px)`;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    };
+
+    drawSoftbox(140, 26, 260, 75, '#FFFFFF', 10);
+    drawSoftbox(620, 26, 260, 75, '#FFF8EE', 10);
+
+    // Tall vertical side rim softboxes (create sleek chrome edge highlights)
+    drawSoftbox(70, 145, 58, 210, '#FFFFFF', 6);
+    drawSoftbox(470, 155, 76, 190, '#F8FAFC', 8);
+    drawSoftbox(890, 145, 58, 210, '#FFF5E8', 6);
+
+    // Subtle secondary accent strips
+    drawSoftbox(260, 180, 24, 150, 'rgba(255,255,255,0.75)', 4);
+    drawSoftbox(720, 180, 24, 150, 'rgba(255,244,230,0.75)', 4);
+
+    // Dark negative-fill panels for sharper metallic separation
+    drawSoftbox(170, 195, 55, 130, '#0D1016', 6);
+    drawSoftbox(790, 195, 55, 130, '#0D1016', 6);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.encoding = THREE.sRGBEncoding;
+
+    const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+    texture.dispose();
+    pmremGenerator.dispose();
+    return envMap;
+  }
+
+  function createMirrorUnit(editionConfig, brushedTex, glassTex) {
     const mirrorGroup = new THREE.Group();
 
-    // Mirror dimensions: Wide, substantial vanity mirror
-    const mirrorWidth = 2.85;
-    const mirrorHeight = 2.20;
-    const cornerRadius = 0.40;
+    const mirrorWidth = 2.88;
+    const mirrorHeight = 2.22;
+    const cornerRadius = 0.38;
 
-    // 1. High-Gloss Specular Metallic Material
-    const metalMat = new THREE.MeshStandardMaterial({
+    // 1. Machined Anodized Metallic Material (Physical PBR)
+    const metalMat = new THREE.MeshPhysicalMaterial({
       color: editionConfig.metalColor,
       metalness: editionConfig.metalness,
       roughness: editionConfig.roughness,
-      emissive: editionConfig.emissive,
-      emissiveIntensity: 0.15
+      roughnessMap: brushedTex,
+      bumpMap: brushedTex,
+      bumpScale: 0.0035,
+      clearcoat: editionConfig.clearcoat,
+      clearcoatRoughness: editionConfig.clearcoatRoughness,
+      envMapIntensity: editionConfig.envMapIntensity
+    });
+
+    // Polished chamfer trim accent
+    const trimMat = new THREE.MeshPhysicalMaterial({
+      color: editionConfig.trimColor,
+      metalness: 0.98,
+      roughness: 0.10,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 2.0
     });
 
     // 2. Beveled Metallic Outer Frame
     const frameShape = createRoundedRectShape(mirrorWidth, mirrorHeight, cornerRadius);
-    const extrudeSettings = {
+    const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
       depth: 0.14,
       bevelEnabled: true,
-      bevelSegments: 5,
+      bevelSegments: 7,
       steps: 1,
-      bevelSize: 0.05,
-      bevelThickness: 0.05
-    };
-    const frameGeo = new THREE.ExtrudeGeometry(frameShape, extrudeSettings);
+      bevelSize: 0.055,
+      bevelThickness: 0.055
+    });
     frameGeo.center();
     const frameMesh = new THREE.Mesh(frameGeo, metalMat);
     mirrorGroup.add(frameMesh);
 
-    // 3. Sleek Unibody Back Casing (Prominent when mirror faces backward)
-    const backShape = createRoundedRectShape(mirrorWidth * 0.98, mirrorHeight * 0.98, cornerRadius * 0.96);
-    const backExtrudeSettings = {
-      depth: 0.12,
+    // 3. Sculpted Unibody Rear Housing (visible on left & right flanking mirrors)
+    const backShape = createRoundedRectShape(mirrorWidth * 0.97, mirrorHeight * 0.97, cornerRadius * 0.95);
+    const backGeo = new THREE.ExtrudeGeometry(backShape, {
+      depth: 0.11,
       bevelEnabled: true,
-      bevelSegments: 6,
+      bevelSegments: 7,
       steps: 1,
       bevelSize: 0.06,
       bevelThickness: 0.06
-    };
-    const backGeo = new THREE.ExtrudeGeometry(backShape, backExtrudeSettings);
+    });
     backGeo.center();
     const backMesh = new THREE.Mesh(backGeo, metalMat);
-    backMesh.position.z = -0.11;
+    backMesh.position.z = -0.10;
     mirrorGroup.add(backMesh);
 
-    // Subtle rear circular branding badge
-    const badgeGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.02, 32);
-    const badgeMat = new THREE.MeshStandardMaterial({
-      color: editionConfig.metalColor,
-      metalness: 1.0,
-      roughness: 0.08
-    });
-    const badgeMesh = new THREE.Mesh(badgeGeo, badgeMat);
+    // Rear precision emblem ring + recessed metallic badge
+    const rearRingGeo = new THREE.TorusGeometry(0.20, 0.015, 16, 48);
+    const rearRing = new THREE.Mesh(rearRingGeo, trimMat);
+    rearRing.position.set(0, 0.05, -0.22);
+    mirrorGroup.add(rearRing);
+
+    const badgeGeo = new THREE.CylinderGeometry(0.185, 0.185, 0.018, 36);
+    const badgeMesh = new THREE.Mesh(badgeGeo, trimMat);
     badgeMesh.rotation.x = Math.PI / 2;
-    badgeMesh.position.set(0, 0, -0.23);
+    badgeMesh.position.set(0, 0.05, -0.215);
     mirrorGroup.add(badgeMesh);
 
-    // 4. Warm CRI 95+ LED Halo Light Strip
-    const haloShape = createRoundedRectShape(mirrorWidth * 0.95, mirrorHeight * 0.94, cornerRadius * 0.92);
-    const haloHole = createRoundedRectShape(mirrorWidth * 0.88, mirrorHeight * 0.86, cornerRadius * 0.84);
+    // 4. Warm CRI 95+ LED Studio Halo Light Strip
+    const haloShape = createRoundedRectShape(mirrorWidth * 0.955, mirrorHeight * 0.945, cornerRadius * 0.92);
+    const haloHole = createRoundedRectShape(mirrorWidth * 0.895, mirrorHeight * 0.880, cornerRadius * 0.84);
     haloShape.holes.push(haloHole);
 
-    const haloGeo = new THREE.ShapeGeometry(haloShape);
+    const haloGeo = new THREE.ShapeGeometry(haloShape, 24);
     const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xFFF3DB,
+      color: 0xFFF7E8,
       toneMapped: false
     });
     const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-    haloMesh.position.z = 0.125;
+    haloMesh.position.z = 0.126;
     mirrorGroup.add(haloMesh);
 
-    // 5. Dark Reflective Glass Screen
-    const glassShape = createRoundedRectShape(mirrorWidth * 0.88, mirrorHeight * 0.86, cornerRadius * 0.84);
-    const glassGeo = new THREE.ShapeGeometry(glassShape);
+    // Slim dark inner bezel separating LED halo from optical glass
+    const innerBezelShape = createRoundedRectShape(mirrorWidth * 0.896, mirrorHeight * 0.882, cornerRadius * 0.84);
+    const innerBezelHole = createRoundedRectShape(mirrorWidth * 0.878, mirrorHeight * 0.860, cornerRadius * 0.81);
+    innerBezelShape.holes.push(innerBezelHole);
+    const innerBezelGeo = new THREE.ShapeGeometry(innerBezelShape, 24);
+    const innerBezelMat = new THREE.MeshStandardMaterial({
+      color: 0x0B0D12,
+      metalness: 0.6,
+      roughness: 0.3
+    });
+    const innerBezelMesh = new THREE.Mesh(innerBezelGeo, innerBezelMat);
+    innerBezelMesh.position.z = 0.1275;
+    mirrorGroup.add(innerBezelMesh);
+
+    // 5. Optical Reflective Smoked Mirror Glass
+    const glassShape = createRoundedRectShape(mirrorWidth * 0.88, mirrorHeight * 0.862, cornerRadius * 0.81);
+    const glassGeo = new THREE.ShapeGeometry(glassShape, 24);
+    // Normalize UVs to [0, 1] so our radial/diagonal glass texture maps cleanly across the mirror
+    glassGeo.computeBoundingBox();
+    const bb = glassGeo.boundingBox;
+    const pos = glassGeo.attributes.position;
+    const uvArr = new Float32Array(pos.count * 2);
+    const spanX = bb.max.x - bb.min.x;
+    const spanY = bb.max.y - bb.min.y;
+    for (let i = 0; i < pos.count; i++) {
+      uvArr[i * 2] = (pos.getX(i) - bb.min.x) / spanX;
+      uvArr[i * 2 + 1] = (pos.getY(i) - bb.min.y) / spanY;
+    }
+    glassGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0A0A0F,
-      metalness: 0.92,
-      roughness: 0.05,
+      map: glassTex,
+      color: 0xFFFFFF,
+      metalness: 0.72,
+      roughness: 0.06,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      reflectivity: 0.98
+      clearcoatRoughness: 0.03,
+      reflectivity: 1.0,
+      envMapIntensity: 1.35
     });
     const glassMesh = new THREE.Mesh(glassGeo, glassMat);
-    glassMesh.position.z = 0.128;
+    glassMesh.position.z = 0.129;
     mirrorGroup.add(glassMesh);
 
-    // 6. Sculpted Tabletop Stem & Pedestal Base
-    const stemGeo = new THREE.CylinderGeometry(0.08, 0.11, 0.82, 32);
+    // 6. Machined Tabletop Stem, Collar & Weighted Pedestal Base
+    const stemGeo = new THREE.CylinderGeometry(0.075, 0.105, 0.82, 36);
     const stemMesh = new THREE.Mesh(stemGeo, metalMat);
     stemMesh.position.set(0, -(mirrorHeight / 2 + 0.32), -0.02);
     mirrorGroup.add(stemMesh);
 
-    // Flared tabletop base disk
-    const baseGeo = new THREE.CylinderGeometry(0.12, 0.74, 0.10, 48);
+    const collarGeo = new THREE.CylinderGeometry(0.135, 0.155, 0.06, 36);
+    const collarMesh = new THREE.Mesh(collarGeo, trimMat);
+    collarMesh.position.set(0, -(mirrorHeight / 2 + 0.66), -0.02);
+    mirrorGroup.add(collarMesh);
+
+    const baseGeo = new THREE.CylinderGeometry(0.14, 0.76, 0.10, 56);
     const baseMesh = new THREE.Mesh(baseGeo, metalMat);
     baseMesh.position.set(0, -(mirrorHeight / 2 + 0.72), -0.02);
     mirrorGroup.add(baseMesh);
+
+    const baseRimGeo = new THREE.TorusGeometry(0.755, 0.012, 12, 64);
+    const baseRim = new THREE.Mesh(baseRimGeo, trimMat);
+    baseRim.rotation.x = Math.PI / 2;
+    baseRim.position.set(0, -(mirrorHeight / 2 + 0.765), -0.02);
+    mirrorGroup.add(baseRim);
 
     return mirrorGroup;
   }
@@ -166,41 +353,14 @@
     canvas.width = 512;
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
-    const gradient = ctx.createRadialGradient(256, 256, 30, 256, 256, 240);
-    gradient.addColorStop(0, 'rgba(0, 0, 0, 0.38)');
-    gradient.addColorStop(0.35, 'rgba(0, 0, 0, 0.18)');
-    gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.05)');
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    const gradient = ctx.createRadialGradient(256, 256, 28, 256, 256, 240);
+    gradient.addColorStop(0, 'rgba(15, 18, 24, 0.34)');
+    gradient.addColorStop(0.35, 'rgba(15, 18, 24, 0.16)');
+    gradient.addColorStop(0.7, 'rgba(15, 18, 24, 0.04)');
+    gradient.addColorStop(1, 'rgba(15, 18, 24, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 512, 512);
     return new THREE.CanvasTexture(canvas);
-  }
-
-  function createStudioEnvironment(renderer) {
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#FFFFFF');
-    grad.addColorStop(0.4, '#F4F5F7');
-    grad.addColorStop(0.7, '#DCE1E8');
-    grad.addColorStop(1, '#FFFFFF');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 256);
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(80, 20, 120, 60);
-    ctx.fillRect(310, 20, 120, 60);
-
-    const texture = new THREE.CanvasTexture(canvas);
-    const envMap = pmremGenerator.fromEquirectangular(texture).texture;
-    pmremGenerator.dispose();
-    return envMap;
   }
 
   function initThreeStage() {
@@ -215,21 +375,19 @@
     const width = container.clientWidth || 760;
     const height = container.clientHeight || 424;
 
-    // 1. Scene
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xFFFFFF); // Seamless pure white
+    scene.background = new THREE.Color(0xFFFFFF);
 
-    // 2. Camera: Extreme low-angle worm's-eye perspective looking steeply UP from tabletop level
     camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
-    camera.position.set(0, -0.62, 5.75);
-    camera.lookAt(0, 0.35, 0);
+    camera.position.set(0, -0.58, 5.72);
+    camera.lookAt(0, 0.34, 0);
 
-    // 3. Renderer
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.12;
     renderer.domElement.id = 'three-canvas';
 
     const envMap = createStudioEnvironment(renderer);
@@ -244,29 +402,27 @@
       wrapper.appendChild(renderer.domElement);
     }
 
-    // 4. Studio Lighting Rig
-    const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.95);
-    scene.add(ambientLight);
+    // Studio Lighting Rig (balanced so reflections stay crisp without washing out metal)
+    const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xD8DEE9, 0.55);
+    scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.35);
-    keyLight.position.set(3, 4, 4);
+    const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.55);
+    keyLight.position.set(4.5, 5.5, 4.5);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xFDFBF7, 0.85);
-    fillLight.position.set(-3, 3, 3);
+    const rimLight = new THREE.DirectionalLight(0xFFF3E2, 1.15);
+    rimLight.position.set(-4.5, 3.2, -2.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xE8F0FE, 0.65);
+    fillLight.position.set(-3.5, 1.5, 4.0);
     scene.add(fillLight);
 
-    const groundBounce = new THREE.DirectionalLight(0xFFFFFF, 0.65);
-    groundBounce.position.set(0, -3, 2);
-    scene.add(groundBounce);
-
-    // 5. Carousel Group (Triangular Back-to-Back Turntable)
     carouselGroup = new THREE.Group();
     carouselGroup.position.set(0, 0.42, 0);
     scene.add(carouselGroup);
 
-    // Soft Tabletop Contact Shadow
-    const shadowGeo = new THREE.PlaneGeometry(7.5, 7.5);
+    const shadowGeo = new THREE.PlaneGeometry(7.6, 7.6);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: createSoftShadowTexture(),
       transparent: true,
@@ -277,34 +433,36 @@
     shadowMesh.position.y = -1.40;
     scene.add(shadowMesh);
 
-    // Radial spread so the left & right mirrors spread outward gracefully
-    // and show their metallic backs angled away (as in user sketch)
+    const brushedTex = createBrushedMetalTexture();
+    const glassTex = createMirrorGlassTexture();
     const radialOffset = 1.82;
 
     EDITION_MATERIALS.forEach((config, i) => {
       const angle = (i * 2 * Math.PI) / 3;
-      const unit = createMirrorUnit(config);
+      const unit = createMirrorUnit(config, brushedTex, glassTex);
 
       unit.position.set(
         Math.sin(angle) * radialOffset,
         0,
         Math.cos(angle) * radialOffset
       );
-      unit.rotation.y = angle; // Faces outward, backs meet in center
+      unit.rotation.y = angle;
 
       carouselGroup.add(unit);
     });
 
-    // 6. Interactive Drag / Swipe
+    // Interactive Drag / Swipe with click-guard
     const dom = renderer.domElement;
     dom.addEventListener('mousedown', (e) => {
       isDragging = true;
+      dragDistance = 0;
       startX = e.clientX;
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
       const deltaX = e.clientX - startX;
+      dragDistance += Math.abs(deltaX);
       startX = e.clientX;
       carouselGroup.rotation.y += deltaX * 0.006;
       targetRotationY = carouselGroup.rotation.y;
@@ -314,12 +472,17 @@
     window.addEventListener('mouseup', () => {
       if (!isDragging) return;
       isDragging = false;
+      window.__mirrorWasDragged = dragDistance > 6;
+      if (window.__mirrorWasDragged) {
+        setTimeout(() => { window.__mirrorWasDragged = false; }, 120);
+      }
       snapToNearestEdition();
     });
 
     dom.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         isDragging = true;
+        dragDistance = 0;
         startX = e.touches[0].clientX;
       }
     }, { passive: true });
@@ -327,6 +490,7 @@
     window.addEventListener('touchmove', (e) => {
       if (!isDragging || e.touches.length !== 1) return;
       const deltaX = e.touches[0].clientX - startX;
+      dragDistance += Math.abs(deltaX);
       startX = e.touches[0].clientX;
       carouselGroup.rotation.y += deltaX * 0.007;
       targetRotationY = carouselGroup.rotation.y;
@@ -336,6 +500,10 @@
     window.addEventListener('touchend', () => {
       if (!isDragging) return;
       isDragging = false;
+      window.__mirrorWasDragged = dragDistance > 6;
+      if (window.__mirrorWasDragged) {
+        setTimeout(() => { window.__mirrorWasDragged = false; }, 120);
+      }
       snapToNearestEdition();
     });
 
@@ -357,7 +525,7 @@
     const step = (2 * Math.PI) / 3;
     let norm = -carouselGroup.rotation.y % (2 * Math.PI);
     if (norm < 0) norm += 2 * Math.PI;
-    let closestIdx = Math.round(norm / step) % 3;
+    const closestIdx = Math.round(norm / step) % 3;
     window.rotateMirrorToEdition(closestIdx);
   }
 
@@ -365,13 +533,14 @@
     const step = (2 * Math.PI) / 3;
     let norm = -carouselGroup.rotation.y % (2 * Math.PI);
     if (norm < 0) norm += 2 * Math.PI;
-    let idx = Math.round(norm / step) % 3;
+    const idx = Math.round(norm / step) % 3;
     if (window.onMirrorRotated) {
       window.onMirrorRotated(idx, false);
     }
   }
 
   window.rotateMirrorToEdition = function (editionIndex) {
+    if (!carouselGroup) return;
     const step = (2 * Math.PI) / 3;
     const desired = -editionIndex * step;
     const current = carouselGroup.rotation.y;

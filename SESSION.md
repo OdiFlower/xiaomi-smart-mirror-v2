@@ -1,3 +1,11 @@
+## 2026-11-30
+`[21:05]` Duplicated repository to `https://github.com/OdiFlower/xiaomi-smart-mirror-v2` and completed v2 visual, language, and Campaign 3 overhaul:
+- Upgraded `mirror3d.js` from flat matte-looking shading to physically calibrated anodized metallic PBR materials (`MeshPhysicalMaterial` with brushed-metal roughness/bump texture, zero emissive washout, high-contrast studio softbox PMREM environment reflections, smoked reflective mirror glass with diagonal specular sheen, and drag-vs-click guard).
+- Redesigned `.mirror-glass-screen` in `index.html`, `style.css`, and `script.js` from a narrow 27%-wide centered box to a full-glass perimeter HUD (`width: 50%`, `height: 55%`) with compact widgets anchored to the outer edges/corners and an open, unobstructed center space for the user's reflection.
+- Unified all 5 pages (`index.html`, `product.html`, `blog.html`, `events.html`, `contact.html`) and `script.js` into consistent English with a shared Xiaomi Smart Living navbar.
+- Aligned `product.html`, `events.html`, `blog.html`, `contact.html`, and `script.js` with Campaign 3 (Conversion) & Section 7 (KPIs): VND pricing (4,990,000 VND Early-Bird Glow Bundle with free Xiaomi InFace Sonic Facial Cleansing Brush & 24-month 1-to-1 warranty; 5,890,000 VND Deluxe Smart Routine Bundle with Mijia Aroma Dispenser & Bedside Smart Lamp), 14-day pre-order countdown, 500,000 VND deposit toggle, `TAPTOGLOW300` 300,000 VND Vincom Pop-Up QR voucher, MoMo/ZaloPay/Apple Pay/VietQR/0% Fundiin & Kredivo badges, Vietnam Vincom Pop-Up Lounges & TikTok Shop Mega-Lives (Call Me Duy, Trinh Pham), working blog topic filters, and GA4 `dataLayer` event hooks.
+- Validated JavaScript syntax (`node --check`) and confirmed 0 broken links and 0 broken images across all 5 HTML pages.
+
 ## 2026-11-28
 `[11:37]` User reported: "the mirrors need the face back to back to each other / was this image generations? they look different when i switch"
 Implemented real-time WebGL 3D interactive carousel engine (`mirror3d.js` using Three.js):

@@ -1,7 +1,22 @@
 /* ===================================================================
-   XIAOMI SMART AI MIRROR - INTERACTIVE JAVASCRIPT ENGINE
-   Adheres strictly to the 5 official features from the concept graphic
+   XIAOMI SMART AI MIRROR - INTERACTIVE JAVASCRIPT ENGINE (v2)
+   Unified English UI, Perimeter Smart-Mirror HUD, Campaign 3 Checkout
+   & GA4 Full-Funnel dataLayer Event Telemetry
    =================================================================== */
+
+window.dataLayer = window.dataLayer || [];
+
+function trackGA4Event(eventName, params = {}) {
+  window.dataLayer.push({
+    event: eventName,
+    timestamp: new Date().toISOString(),
+    ...params
+  });
+}
+
+function formatVND(amount) {
+  return amount.toLocaleString('en-US') + ' VND';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Mobile Navigation Drawer Toggle
@@ -16,11 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===================================================================
-  // 3D HERO ROTATING STAGE CAROUSEL (3 MIRROR EDITIONS)
+  // 2. 3D HERO ROTATING STAGE CAROUSEL + PERIMETER SMART-MIRROR HUD
+  //    Widgets sit cleanly along left/right edges so the center stays open
   // ===================================================================
   const heroStage = document.getElementById('hero-3d-stage');
   const stageBgImage = document.getElementById('stage-bg-image');
-  const badgeColorName = document.getElementById('badge-color-name');
   const glassUiHeaderTitle = document.getElementById('glass-header-title');
   const glassUiBody = document.getElementById('glass-ui-body');
   const glassFooterLeft = document.getElementById('glass-footer-left');
@@ -32,57 +47,103 @@ document.addEventListener('DOMContentLoaded', () => {
   const editionsData = [
     {
       id: 0,
-      name: "Glacial Silver Edition",
-      image: "assets/mirrors-lineup-silver.jpg",
-      header: "24°C Hà Nội ☀️",
+      name: 'Glacial Silver',
+      image: 'assets/mirrors-lineup-silver.jpg',
+      header: 'AI Try-On',
       bodyHtml: `
-        <div class="ui-tryon-mode">
-          <div class="tryon-strip">
-            <span style="font-size: 0.5rem; color: rgba(255,255,255,0.7); text-align: right;">Try-On</span>
-            <div class="tryon-item" title="Áo sơ mi trắng">👚</div>
-            <div class="tryon-item" title="Blazer đen">🧥</div>
-            <div class="tryon-item" title="Măng tô be">🧥</div>
+        <div class="hud-col hud-col-left">
+          <div class="hud-chip">
+            <span class="hud-kicker">Style Match</span>
+            <strong>Office Chic</strong>
+            <span class="hud-sub">98% Weather Fit</span>
           </div>
-          <div class="tryon-status">✨ Outfit: Công sở thanh lịch</div>
+          <div class="hud-chip subtle">
+            <span>Schedule • 10:00</span>
+            <strong>Team Pitch</strong>
+          </div>
+        </div>
+        <div class="hud-center-clear" aria-hidden="true"></div>
+        <div class="hud-col hud-col-right">
+          <div class="hud-tryon-dock">
+            <span class="hud-kicker">Wardrobe</span>
+            <div class="tryon-item active" title="Ivory Silk Shirt">👚</div>
+            <div class="tryon-item" title="Tailored Blazer">🧥</div>
+            <div class="tryon-item" title="Beige Trench">🥼</div>
+          </div>
         </div>
       `,
-      footerLeft: "Good Days • SZA"
+      footerLeft: '♪ Good Days • SZA'
     },
     {
       id: 1,
-      name: "Luxury Rose Gold Edition",
-      image: "assets/mirrors-lineup-rosegold.jpg",
-      header: "Quét Da Chuyên Sâu ✨",
+      name: 'Luxury Rose Gold',
+      image: 'assets/mirrors-lineup-rosegold.jpg',
+      header: 'AI Skin Scan',
       bodyHtml: `
-        <div class="ui-skin-mode">
-          <div style="font-weight: 700; color: #6EE7B7; border-bottom: 0.5px solid rgba(110,231,183,0.3); padding-bottom: 2px;">Chỉ Số Da: 96 / 100</div>
-          <div class="skin-metric-row"><span>Độ ẩm:</span> <span class="skin-metric-val">72% (Tối ưu)</span></div>
-          <div class="skin-metric-row"><span>Dầu:</span> <span class="skin-metric-val">18% (Cân bằng)</span></div>
-          <div class="skin-metric-row"><span>Lỗ chân lông:</span> <span class="skin-metric-val">Sạch sâu</span></div>
-          <div style="font-size: 0.48rem; color: #CBD5E1; margin-top: 2px;">💡 Khuyên dùng: Serum HA</div>
+        <div class="hud-col hud-col-left">
+          <div class="hud-chip skin-chip">
+            <span class="hud-kicker">Hydration</span>
+            <strong class="metric-good">72% Optimal</strong>
+          </div>
+          <div class="hud-chip skin-chip">
+            <span class="hud-kicker">Oil / Pores</span>
+            <strong>18% • Clear</strong>
+          </div>
+        </div>
+        <div class="hud-center-clear" aria-hidden="true"></div>
+        <div class="hud-col hud-col-right">
+          <div class="hud-chip skin-score-card">
+            <span class="hud-kicker">Skin Score</span>
+            <strong class="score-big">96</strong>
+            <span class="hud-sub">Tip: HA Serum</span>
+          </div>
         </div>
       `,
-      footerLeft: "Routine Sáng • 4 Bước"
+      footerLeft: 'Morning Routine • 4 Steps'
     },
     {
       id: 2,
-      name: "Obsidian Titanium Edition",
-      image: "assets/mirrors-lineup-titanium.jpg",
-      header: "Mijia Smart Home 🏡",
+      name: 'Obsidian Titanium',
+      image: 'assets/mirrors-lineup-titanium.jpg',
+      header: 'Mijia Home',
       bodyHtml: `
-        <div class="ui-smarthome-mode">
-          <div style="font-weight: 700; color: #C084FC; border-bottom: 0.5px solid rgba(192,132,252,0.3); padding-bottom: 2px;">Thiết Bị Phòng Ngủ</div>
-          <div>💡 Đèn ngủ: 80% Ấm</div>
-          <div>❄️ Điều hòa: 24°C Dịu</div>
-          <div>🍃 Không khí: AQI 12</div>
+        <div class="hud-col hud-col-left">
+          <div class="hud-chip home-chip">
+            <span class="hud-kicker">Bedroom</span>
+            <strong>24°C • AQI 12</strong>
+          </div>
+          <div class="hud-chip home-chip">
+            <span class="hud-kicker">Aroma Sync</span>
+            <strong>Citrus Mist</strong>
+          </div>
+        </div>
+        <div class="hud-center-clear" aria-hidden="true"></div>
+        <div class="hud-col hud-col-right">
+          <div class="hud-chip home-chip">
+            <span class="hud-kicker">Smart Lamp</span>
+            <strong>80% Warm</strong>
+          </div>
+          <div class="hud-chip home-chip">
+            <span class="hud-kicker">AC Mode</span>
+            <strong>Eco Quiet</strong>
+          </div>
         </div>
       `,
-      footerLeft: "Morning Acoustic Jazz"
+      footerLeft: '♪ Morning Acoustic Jazz'
     }
   ];
 
   let currentEditionIndex = 0;
   let isRotating = false;
+
+  function renderEditionHUD(index) {
+    const data = editionsData[index];
+    if (!data) return;
+    if (stageBgImage) stageBgImage.src = data.image;
+    if (glassUiHeaderTitle) glassUiHeaderTitle.textContent = data.header;
+    if (glassUiBody) glassUiBody.innerHTML = data.bodyHtml;
+    if (glassFooterLeft) glassFooterLeft.textContent = data.footerLeft;
+  }
 
   function updateEdition(index) {
     if (isRotating || index === currentEditionIndex) return;
@@ -90,22 +151,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (heroStage) heroStage.classList.add('rotating');
 
-    // Trigger real-time 3D rotation in Three.js
     if (typeof window.rotateMirrorToEdition === 'function') {
       window.rotateMirrorToEdition(index);
     }
 
+    trackGA4Event('3d_mirror_rotate', {
+      edition_index: index,
+      edition_name: editionsData[index]?.name || ''
+    });
+
     setTimeout(() => {
       currentEditionIndex = index;
-      const data = editionsData[currentEditionIndex];
-
-      if (stageBgImage) stageBgImage.src = data.image;
-      if (glassUiHeaderTitle) glassUiHeaderTitle.textContent = data.header;
-      if (glassUiBody) glassUiBody.innerHTML = data.bodyHtml;
-      if (glassFooterLeft) glassFooterLeft.textContent = data.footerLeft;
+      renderEditionHUD(currentEditionIndex);
 
       editionChips.forEach(chip => {
-        chip.classList.toggle('active', parseInt(chip.dataset.edition) === currentEditionIndex);
+        chip.classList.toggle('active', parseInt(chip.dataset.edition, 10) === currentEditionIndex);
       });
 
       if (heroPaginationBar) {
@@ -116,29 +176,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (heroStage) heroStage.classList.remove('rotating');
         isRotating = false;
       }, 150);
-    }, 280);
+    }, 260);
   }
 
-  // Hook called when user drags or spins the 3D mirrors directly
   window.onMirrorRotated = function (index, isFinal) {
     editionChips.forEach(chip => {
-      chip.classList.toggle('active', parseInt(chip.dataset.edition) === index);
+      chip.classList.toggle('active', parseInt(chip.dataset.edition, 10) === index);
     });
     if (heroPaginationBar) {
       heroPaginationBar.style.marginLeft = `${index * 33.3}%`;
     }
     if (isFinal && index !== currentEditionIndex) {
       currentEditionIndex = index;
-      const data = editionsData[currentEditionIndex];
-      if (glassUiHeaderTitle) glassUiHeaderTitle.textContent = data.header;
-      if (glassUiBody) glassUiBody.innerHTML = data.bodyHtml;
-      if (glassFooterLeft) glassFooterLeft.textContent = data.footerLeft;
+      renderEditionHUD(currentEditionIndex);
+      trackGA4Event('3d_mirror_rotate', {
+        edition_index: index,
+        edition_name: editionsData[index]?.name || '',
+        source: 'drag'
+      });
     }
   };
 
-  // Populate initial glass UI body
   if (glassUiBody && editionsData[0]) {
-    glassUiBody.innerHTML = editionsData[0].bodyHtml;
+    renderEditionHUD(0);
   }
 
   if (prevBtn) {
@@ -157,20 +217,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   editionChips.forEach(chip => {
     chip.addEventListener('click', () => {
-      const index = parseInt(chip.dataset.edition);
+      const index = parseInt(chip.dataset.edition, 10);
       updateEdition(index);
     });
   });
 
   if (heroStage) {
-    heroStage.style.cursor = 'pointer';
     heroStage.addEventListener('click', () => {
+      if (window.__mirrorWasDragged) return;
       const newIndex = (currentEditionIndex + 1) % editionsData.length;
       updateEdition(newIndex);
     });
   }
 
-  // 2. Interactive 5-Feature Explorer on Homepage
+  // ===================================================================
+  // 3. INTERACTIVE 5-FEATURE EXPLORER ON HOMEPAGE (100% ENGLISH + GA4)
+  // ===================================================================
   const featureButtons = document.querySelectorAll('.mode-tab-btn[data-feature]');
   const featureImg = document.getElementById('feature-dynamic-image');
   const featureTag = document.getElementById('feature-dynamic-tag');
@@ -180,64 +242,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const featuresData = {
     tryon: {
-      tag: "Feature 1 • Virtual Wardrobe",
-      title: "AI Virtual Try-On: Instant Outfit Styling",
-      desc: "Thử quần áo trực tiếp trên gương bằng AI mà không cần thay đồ thật. Mix & match nhiều kiểu trang phục nhanh chóng, nhận gợi ý outfit phù hợp theo phong cách cá nhân, dịp sử dụng và thời tiết trong ngày mà không cần cài thêm app riêng.",
+      tag: 'Feature 1 • Virtual Wardrobe',
+      title: 'AI Virtual Try-On: Instant Outfit Styling',
+      desc: "Preview complete outfits directly on the mirror using intelligent AI simulation without changing clothes. Mix and match tops, blazers, and accessories tailored to today's weather and schedule.",
       specs: [
-        "Thử quần áo trực tiếp trên gương bằng AI",
-        "Mix & match nhiều kiểu trang phục linh hoạt",
-        "Gợi ý outfit theo phong cách, dịp sử dụng và thời tiết",
-        "Hoạt động độc lập, không cần cài app riêng"
+        'Real-time virtual outfit preview directly on the mirror',
+        'Instant mix-and-match across saved wardrobe styles',
+        'Smart styling matched to occasion and local weather',
+        'Standalone on-device AI — no separate app needed'
       ],
-      image: "assets/hero-lifestyle.jpg"
+      image: 'assets/hero-lifestyle.jpg',
+      gaEvent: 'tryon_mode_select'
     },
     skin: {
-      tag: "Feature 2 • Skin Health Diagnostic",
-      title: "AI Skin Analysis: Daily Clinical Skin Health Tracking",
-      desc: "Phân tích tình trạng da chuyên sâu mỗi ngày với cảm biến quang học tích hợp: đo lường chính xác độ ẩm, lượng dầu, lỗ chân lông và các dấu hiệu mụn. Tự động đề xuất skincare routine phù hợp, kết hợp dữ liệu thời tiết và theo dõi làn da theo thời gian.",
+      tag: 'Feature 2 • Skin Health Diagnostic',
+      title: 'AI Skin Analysis: Daily Clinical Skin Health Tracking',
+      desc: 'Analyze your skin condition every morning with built-in optical sensors: track hydration, oil balance, pore clarity, and early breakout signs alongside real-time local humidity data.',
       specs: [
-        "Phân tích độ ẩm, dầu, lỗ chân lông và mụn",
-        "Đề xuất skincare routine phù hợp theo ngày",
-        "Tự động kết hợp dữ liệu thời tiết thực tế",
-        "Theo dõi và lưu trữ biểu đồ sức khỏe làn da"
+        'Measures moisture, oil levels, pores, and early breakouts',
+        'Adapts daily skincare routines to weather and humidity',
+        'Logs skin barrier progress over weeks and months',
+        'Recommends targeted morning and evening skincare steps'
       ],
-      image: "assets/skin-analysis.jpg"
+      image: 'assets/skin-analysis.jpg',
+      gaEvent: 'skin_scan_demo'
     },
     music: {
-      tag: "Feature 3 • Audio & Wellness",
-      title: "AI Mood & Music: Soundtracks Matched to Your Vibe",
-      desc: "Tự động đề xuất playlist âm nhạc theo tâm trạng, thời tiết và thời điểm trong ngày. Dễ dàng điều khiển bằng giọng nói và kết nối trực tiếp với các nền tảng nghe nhạc hàng đầu như Spotify và Apple Music.",
+      tag: 'Feature 3 • Audio & Wellness',
+      title: 'AI Mood & Music: Soundtracks Matched to Your Vibe',
+      desc: 'Automatically curates morning audio playlists based on your mood, weather, and time of day. Control Spotify and Apple Music completely hands-free via dual stereo speakers.',
       specs: [
-        "Đề xuất nhạc thông minh theo tâm trạng và thời tiết",
-        "Điều khiển nhạc hoàn toàn bằng giọng nói rảnh tay",
-        "Kết nối liền mạch với Spotify & Apple Music",
-        "Hệ thống loa kép stereo âm thanh ấm áp, trong trẻo"
+        'Mood- and weather-aware playlist curation',
+        'Hands-free voice playback and volume control',
+        'Native Spotify and Apple Music integration',
+        'Warm, balanced dual stereo acoustic tuning'
       ],
-      image: "assets/hero-lifestyle.jpg"
+      image: 'assets/hero-lifestyle.jpg',
+      gaEvent: 'tryon_mode_select'
     },
     smarthome: {
-      tag: "Feature 4 • Mijia Ecosystem",
-      title: "Xiaomi Smart Home Sync: Ambient Room Control",
-      desc: "Kết nối hoàn hảo với hệ sinh thái Xiaomi Mijia. Điều khiển đèn phòng ngủ, điều hòa bằng giọng nói, hiển thị thời tiết, nhiệt độ thực tế và lịch trình cá nhân đồng bộ tức thì trên mặt gương.",
+      tag: 'Feature 4 • Mijia Ecosystem',
+      title: 'Xiaomi Smart Home Sync: Ambient Room Control',
+      desc: 'Connects seamlessly with the Xiaomi Mijia ecosystem. Adjust bedroom lighting, air conditioning, and your aroma dispenser by voice while checking live temperature and schedules.',
       specs: [
-        "Điều khiển đèn, máy lạnh bằng giọng nói qua Mijia",
-        "Hiển thị thời tiết, nhiệt độ thực tế và độ ẩm",
-        "Đồng bộ lịch trình công việc và học tập mỗi sáng",
-        "Tự động bật sáng khi phát hiện chuyển động lại gần"
+        'Voice control for Mijia lamps, AC, and aroma diffusers',
+        'Live indoor air quality, weather, and humidity dashboard',
+        'Instant morning wake-up and evening wind-down scenes',
+        'Auto-wake motion sensor as you approach your vanity'
       ],
-      image: "assets/feature-overview.png"
+      image: 'assets/feature-overview.png',
+      gaEvent: 'tryon_mode_select'
     },
     assistant: {
-      tag: "Feature 5 • Personal Companion",
-      title: "AI Personal Assistant: Your Caring Morning Guide",
-      desc: "Trợ lý cá nhân AI thông minh luôn bên bạn mỗi ngày. Nhận diện giọng nói, tương tác trực tiếp, nhắc nhở lịch học và lịch làm việc, đồng thời đưa ra các gợi ý outfit, skincare và chăm sóc bản thân được cá nhân hóa.",
+      tag: 'Feature 5 • Personal Companion',
+      title: 'AI Personal Assistant: Your Proactive Morning Guide',
+      desc: 'An intelligent companion right on your vanity desk. Recognizes natural voice commands, announces upcoming meetings and classes, and learns your styling and self-care preferences.',
       specs: [
-        "Nhận diện giọng nói và phản hồi trực tiếp",
-        "Nhắc nhở lịch học, lịch làm việc và việc cần làm",
-        "Đưa ra gợi ý outfit, skincare và hoạt động phù hợp",
-        "Cá nhân hóa trải nghiệm theo thói quen sinh hoạt"
+        'Hands-free natural voice recognition and replies',
+        'Smart reminders for work, classes, and appointments',
+        'Personalized daily outfit and skincare coaching',
+        'Learns your morning habits over time'
       ],
-      image: "assets/hero-lifestyle.jpg"
+      image: 'assets/tabletop-lifestyle.jpg',
+      gaEvent: 'tryon_mode_select'
     }
   };
 
@@ -251,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = featuresData[key];
 
         if (data) {
+          trackGA4Event(data.gaEvent, { feature_tab: key });
           featureImg.style.opacity = '0';
           setTimeout(() => {
             featureImg.src = data.image;
@@ -259,13 +327,132 @@ document.addEventListener('DOMContentLoaded', () => {
             featureDesc.textContent = data.desc;
             featureSpecs.innerHTML = data.specs.map(s => `<li>✓ ${s}</li>`).join('');
             featureImg.style.opacity = '1';
-          }, 200);
+          }, 180);
         }
       });
     });
   }
 
-  // 3. Floating AI Chatbot Widget
+  // ===================================================================
+  // 4. CAMPAIGN 3 PRE-ORDER COUNTDOWN, O2O VOUCHER & CHECKOUT (product.html)
+  // ===================================================================
+  const cdDays = document.getElementById('cd-days');
+  if (cdDays) {
+    const endTime = Date.now() + (13 * 86400 + 18 * 3600 + 42 * 60) * 1000;
+    const tickCountdown = () => {
+      const diff = Math.max(0, endTime - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    };
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+  }
+
+  let selectedFinish = 'Glacial Silver';
+  let voucherDiscount = 0;
+
+  const finishChips = document.querySelectorAll('#pricing-finish-chips .edition-chip');
+  finishChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      finishChips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedFinish = chip.dataset.finish || 'Glacial Silver';
+    });
+  });
+
+  const voucherInput = document.getElementById('voucher-input');
+  const applyVoucherBtn = document.getElementById('apply-voucher-btn');
+  const voucherFeedback = document.getElementById('voucher-feedback');
+  const priceTier1 = document.getElementById('price-tier-1');
+  const priceTier2 = document.getElementById('price-tier-2');
+
+  if (applyVoucherBtn && voucherInput) {
+    applyVoucherBtn.addEventListener('click', () => {
+      const code = voucherInput.value.trim().toUpperCase();
+      if (code === 'TAPTOGLOW300' || code === 'VINCOM300') {
+        voucherDiscount = 300000;
+        if (priceTier1) priceTier1.textContent = formatVND(4990000 - voucherDiscount);
+        if (priceTier2) priceTier2.textContent = formatVND(5890000 - voucherDiscount);
+        voucherFeedback.innerHTML = '✓ <strong>300,000 VND</strong> Vincom Pop-Up QR voucher applied!';
+        voucherFeedback.style.color = '#1B7A43';
+      } else {
+        voucherDiscount = 0;
+        if (priceTier1) priceTier1.textContent = formatVND(4990000);
+        if (priceTier2) priceTier2.textContent = formatVND(5890000);
+        voucherFeedback.innerHTML = 'Invalid code. Try <strong>TAPTOGLOW300</strong> from our Vincom Pop-Up Lounge.';
+        voucherFeedback.style.color = '#C62828';
+      }
+    });
+  }
+
+  const preorderForms = document.querySelectorAll('.preorder-form');
+  preorderForms.forEach(form => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bundle = form.dataset.bundle;
+      const basePrice = parseInt(form.dataset.price, 10);
+      const finalPrice = basePrice - voucherDiscount;
+      const checkedRadio = form.querySelector('input[type="radio"]:checked');
+      const payMode = checkedRadio ? checkedRadio.value : 'deposit';
+      const chargeNow = payMode === 'deposit' ? 500000 : finalPrice;
+      const btn = form.querySelector('button[type="submit"]');
+      const originalText = btn.innerHTML;
+
+      trackGA4Event('add_to_cart', { item_name: bundle, finish: selectedFinish, value: finalPrice, currency: 'VND' });
+      trackGA4Event('initiate_checkout', { payment_mode: payMode, charge_now: chargeNow, currency: 'VND' });
+
+      btn.innerHTML = 'Processing Reservation...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        trackGA4Event('purchase', {
+          item_name: bundle,
+          finish: selectedFinish,
+          payment_mode: payMode,
+          value: chargeNow,
+          voucher_applied: voucherDiscount > 0,
+          currency: 'VND'
+        });
+        btn.innerHTML = `✓ Reserved (${selectedFinish} • ${formatVND(chargeNow)})`;
+        btn.style.background = '#2E7D32';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = '';
+          btn.disabled = false;
+        }, 3800);
+      }, 900);
+    });
+  });
+
+  // ===================================================================
+  // 5. BLOG TOPIC FILTERING (blog.html)
+  // ===================================================================
+  const blogFilterBtns = document.querySelectorAll('[data-blog-filter]');
+  const blogCards = document.querySelectorAll('.blog-card[data-category]');
+
+  if (blogFilterBtns.length > 0 && blogCards.length > 0) {
+    blogFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        blogFilterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.blogFilter;
+        blogCards.forEach(card => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  // ===================================================================
+  // 6. FLOATING AI CHATBOT WIDGET (100% ENGLISH)
+  // ===================================================================
   const chatTrigger = document.querySelector('.chatbot-trigger');
   const chatModal = document.querySelector('.chat-modal');
   const chatClose = document.querySelector('.chat-close-btn');
@@ -301,23 +488,23 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         const botBubble = document.createElement('div');
         botBubble.className = 'chat-bubble bubble-bot';
-        
+
         const lower = text.toLowerCase();
-        if (lower.includes('try on') || lower.includes('thử đồ') || lower.includes('quần áo')) {
-          botBubble.textContent = "AI Virtual Try-On cho phép bạn thử đồ trực tiếp trên gương mà không cần thay đồ thật! Gương sẽ tự mix & match và gợi ý outfit theo thời tiết.";
-        } else if (lower.includes('da') || lower.includes('skin') || lower.includes('mụn') || lower.includes('ẩm')) {
-          botBubble.textContent = "Tính năng AI Skin Analysis tự động quét độ ẩm, dầu, lỗ chân lông và mụn mỗi sáng, đồng thời đề xuất routine dưỡng da phù hợp!";
-        } else if (lower.includes('nhạc') || lower.includes('music') || lower.includes('song')) {
-          botBubble.textContent = "Gương tự đề xuất playlist Spotify/Apple Music theo tâm trạng và thời tiết, điều khiển hoàn toàn bằng giọng nói rảnh tay.";
-        } else if (lower.includes('giá') || lower.includes('price') || lower.includes('cost')) {
-          botBubble.textContent = "Xiaomi Smart AI Mirror có giá đặt trước ưu đãi $199 (giảm 15% so với giá gốc $249) kèm quà tặng máy rửa mặt siêu âm Xiaomi!";
+        if (lower.includes('try on') || lower.includes('outfit') || lower.includes('clothes')) {
+          botBubble.textContent = 'AI Virtual Try-On maps your upper body right on the mirror so you can preview outfits and mix & match styles matched to local weather — with no separate phone app needed.';
+        } else if (lower.includes('skin') || lower.includes('moisture') || lower.includes('pore')) {
+          botBubble.textContent = 'AI Skin Analysis scans hydration, oil balance, pores, and early breakout signs every morning, then adapts your skincare routine to local humidity.';
+        } else if (lower.includes('voucher') || lower.includes('pop-up') || lower.includes('vincom')) {
+          botBubble.textContent = 'Visit our Vincom Center Metropolis (Hanoi) or Landmark 81 (HCMC) Pop-Up Lounges for a free trial and scan the on-glass QR code for a 300,000 VND voucher (code TAPTOGLOW300, valid 48 hours)!';
+        } else if (lower.includes('price') || lower.includes('cost') || lower.includes('bundle') || lower.includes('installment')) {
+          botBubble.textContent = 'The Early-Bird Glow Bundle is 4,990,000 VND (15% off 5,890,000 VND MSRP) with a free Xiaomi InFace Cleansing Brush and 24-month 1-to-1 warranty. You can reserve with a 500,000 VND deposit via MoMo, ZaloPay, VietQR, or 0% Fundiin/Kredivo installments.';
         } else {
-          botBubble.textContent = "Xin chào! Mình là trợ lý Xiaomi Smart Living. Bạn muốn tìm hiểu về tính năng Thử đồ AI, Phân tích da hay Đặt trước sản phẩm?";
+          botBubble.textContent = 'Hi! I can help with AI Virtual Try-On, skin analysis, our 4,990,000 VND Early-Bird Glow Bundle, Mijia smart home sync, or booking a Vincom Pop-Up trial slot.';
         }
-        
+
         chatBody.appendChild(botBubble);
         chatBody.scrollTop = chatBody.scrollHeight;
-      }, 700);
+      }, 600);
     };
 
     if (chatSend && chatInput) {
@@ -328,26 +515,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 4. Interactive Forms
+  // ===================================================================
+  // 7. INTERACTIVE FORMS (RSVP, NEWSLETTER, CONTACT — 100% ENGLISH)
+  // ===================================================================
   const forms = document.querySelectorAll('form[data-interactive="true"]');
   forms.forEach(form => {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const btn = form.querySelector('button[type="submit"]');
       const originalText = btn.innerHTML;
-      btn.innerHTML = "Đang xử lý...";
+      btn.innerHTML = 'Submitting...';
       btn.disabled = true;
 
       setTimeout(() => {
-        btn.innerHTML = "Thành công! ✓ Kiểm tra email";
-        btn.style.background = "#2E7D32";
+        btn.innerHTML = 'Confirmed! ✓ Check your email';
+        btn.style.background = '#2E7D32';
         setTimeout(() => {
           form.reset();
           btn.innerHTML = originalText;
-          btn.style.background = "";
+          btn.style.background = '';
           btn.disabled = false;
         }, 3000);
-      }, 1000);
+      }, 900);
     });
   });
 });

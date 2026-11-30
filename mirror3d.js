@@ -1,7 +1,8 @@
 /**
- * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine (v2.1)
- * Full-height studio framing (zero top/bottom clipping), metallic PBR reflections,
- * smoked mirror glass, and automatic 3D-to-2D glass HUD projection locking.
+ * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine (v2.2)
+ * Full-bleed desktop stage (mirrors framed on right, open white space on left),
+ * responsive portrait/mobile camera distance so all 3 mirrors never clip,
+ * metallic PBR reflections, and automatic 3D-to-2D compact HUD projection.
  */
 
 (function () {
@@ -20,10 +21,8 @@
   const RADIAL_OFFSET = 1.82;
   const CAROUSEL_Y = 0.24;
 
-  // Expose drag state so click handler doesn't misfire after dragging
   window.__mirrorWasDragged = false;
 
-  // Physically calibrated metallic finishes (zero emissive washout)
   const EDITION_MATERIALS = [
     {
       id: 0,
@@ -209,7 +208,6 @@
       envMapIntensity: 2.0
     });
 
-    // Outer metallic frame
     const frameShape = createRoundedRectShape(MIRROR_WIDTH, MIRROR_HEIGHT, CORNER_RADIUS);
     const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
       depth: 0.14,
@@ -222,7 +220,6 @@
     frameGeo.center();
     mirrorGroup.add(new THREE.Mesh(frameGeo, metalMat));
 
-    // Unibody rear housing
     const backShape = createRoundedRectShape(MIRROR_WIDTH * 0.97, MIRROR_HEIGHT * 0.97, CORNER_RADIUS * 0.95);
     const backGeo = new THREE.ExtrudeGeometry(backShape, {
       depth: 0.11,
@@ -246,7 +243,6 @@
     badgeMesh.position.set(0, 0.05, -0.215);
     mirrorGroup.add(badgeMesh);
 
-    // Warm CRI 95+ LED Studio Halo Light Strip
     const haloShape = createRoundedRectShape(MIRROR_WIDTH * 0.955, MIRROR_HEIGHT * 0.945, CORNER_RADIUS * 0.92);
     const haloHole = createRoundedRectShape(MIRROR_WIDTH * 0.895, MIRROR_HEIGHT * 0.880, CORNER_RADIUS * 0.84);
     haloShape.holes.push(haloHole);
@@ -257,7 +253,6 @@
     haloMesh.position.z = 0.126;
     mirrorGroup.add(haloMesh);
 
-    // Slim dark inner bezel
     const innerBezelShape = createRoundedRectShape(MIRROR_WIDTH * 0.896, MIRROR_HEIGHT * 0.882, CORNER_RADIUS * 0.84);
     const innerBezelHole = createRoundedRectShape(MIRROR_WIDTH * 0.878, MIRROR_HEIGHT * 0.860, CORNER_RADIUS * 0.81);
     innerBezelShape.holes.push(innerBezelHole);
@@ -268,7 +263,6 @@
     innerBezelMesh.position.z = 0.1275;
     mirrorGroup.add(innerBezelMesh);
 
-    // Optical reflective smoked mirror glass
     const glassShape = createRoundedRectShape(MIRROR_WIDTH * 0.88, MIRROR_HEIGHT * 0.862, CORNER_RADIUS * 0.81);
     const glassGeo = new THREE.ShapeGeometry(glassShape, 24);
     glassGeo.computeBoundingBox();
@@ -297,7 +291,6 @@
     glassMesh.position.z = 0.129;
     mirrorGroup.add(glassMesh);
 
-    // Stem, collar & weighted pedestal base
     const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.105, 0.82, 36), metalMat);
     stemMesh.position.set(0, -(MIRROR_HEIGHT / 2 + 0.32), -0.02);
     mirrorGroup.add(stemMesh);
@@ -333,8 +326,36 @@
     return new THREE.CanvasTexture(canvas);
   }
 
-  // Project the exact 3D front-mirror glass plane into 2D CSS coordinates
-  // so the HUD always fits cleanly inside the glass with bottom clearance.
+  // Responsive camera framing:
+  // - Desktop (>992px & landscape): full-bleed canvas, mirrors pushed cleanly to right half (x ~ 72%), open white left half for text/buttons.
+  // - Phone & portrait tablet (<=992px or portrait): centered mirrors, camera pulled back so all 3 mirrors fit 100% inside screen width with zero clipping.
+  function updateCameraFraming(width, height) {
+    if (!camera) return;
+    const aspect = width / Math.max(1, height);
+    const isPortraitOrMobile = window.innerWidth <= 992 || height > width;
+    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+    const tanHalfFov = Math.tan(fovRad / 2);
+
+    if (isPortraitOrMobile) {
+      // Ensure full 3-mirror horizontal span (~5.55 world units) fits inside viewport width
+      const neededZForWidth = 2.85 / (tanHalfFov * aspect);
+      const camZ = Math.max(7.2, Math.min(11.5, neededZForWidth));
+      camera.position.set(0, -0.32, camZ);
+      camera.lookAt(0, -0.06, 0);
+    } else {
+      // Desktop: full-bleed canvas, pull back enough for both full vertical height and right-half placement
+      const neededZForHeight = 2.15 / tanHalfFov;
+      const neededZForHalfWidth = 3.05 / (tanHalfFov * aspect * 0.55);
+      const camZ = Math.max(6.75, neededZForHeight, neededZForHalfWidth);
+      const visibleHalfW = camZ * tanHalfFov * aspect;
+      // Shift camera left so mirrors (at world x = 0) sit gracefully on the right side (~72% screen X)
+      const shiftX = visibleHalfW * 0.44;
+      camera.position.set(-shiftX, -0.34, camZ);
+      camera.lookAt(-shiftX, -0.05, 0);
+    }
+    camera.updateMatrixWorld();
+  }
+
   function syncGlassOverlayBounds() {
     const container = document.getElementById('hero-3d-stage');
     const overlay = document.getElementById('mirror-glass-screen');
@@ -345,7 +366,6 @@
     const glassZ = RADIAL_OFFSET + 0.129;
     const halfW = MIRROR_WIDTH * 0.405;
     const topY = CAROUSEL_Y + MIRROR_HEIGHT * 0.405;
-    // Slight upward lift at bottom so the music bar stays well inside the glass
     const bottomY = CAROUSEL_Y - MIRROR_HEIGHT * 0.375;
 
     const tl = new THREE.Vector3(-halfW, topY, glassZ).project(camera);
@@ -361,14 +381,15 @@
     const topPx = ((1 - Math.min(tl.y, tr.y)) / 2) * h;
     const bottomPx = ((1 - Math.max(bl.y, br.y)) / 2) * h;
 
-    const boxW = Math.max(180, rightPx - leftPx);
-    const boxH = Math.max(150, bottomPx - topPx);
+    const boxW = Math.max(120, rightPx - leftPx);
+    const boxH = Math.max(100, bottomPx - topPx);
 
     overlay.style.left = `${leftPx}px`;
     overlay.style.top = `${topPx}px`;
     overlay.style.width = `${boxW}px`;
     overlay.style.height = `${boxH}px`;
     overlay.style.transform = 'none';
+    overlay.classList.toggle('compact-hud', boxW < 260);
   }
 
   function initThreeStage() {
@@ -380,16 +401,14 @@
       return;
     }
 
-    const width = container.clientWidth || 720;
-    const height = container.clientHeight || 600;
+    const width = container.clientWidth || window.innerWidth || 1280;
+    const height = container.clientHeight || 640;
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xFFFFFF);
 
-    // Camera framed cleanly so top frame + full pedestal base + shadow fit with zero clipping
-    camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
-    camera.position.set(0, -0.34, 6.75);
-    camera.lookAt(0, -0.05, 0);
+    camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
+    updateCameraFraming(width, height);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
@@ -411,7 +430,6 @@
       wrapper.appendChild(renderer.domElement);
     }
 
-    // Balanced Studio Lighting Rig
     scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD8DEE9, 0.55));
 
     const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.55);
@@ -457,10 +475,8 @@
       carouselGroup.add(unit);
     });
 
-    // Lock HUD overlay to the exact projected front glass bounds
     syncGlassOverlayBounds();
 
-    // Interactive Drag / Swipe with click-guard
     const dom = renderer.domElement;
     dom.addEventListener('mousedown', (e) => {
       isDragging = true;
@@ -525,8 +541,10 @@
     if (!container || !renderer || !camera) return;
     const width = container.clientWidth;
     const height = container.clientHeight;
+    if (!width || !height) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    updateCameraFraming(width, height);
     renderer.setSize(width, height);
     syncGlassOverlayBounds();
   }

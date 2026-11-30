@@ -1,7 +1,8 @@
 /* ===================================================================
-   XIAOMI SMART AI MIRROR - INTERACTIVE JAVASCRIPT ENGINE (v2)
-   Unified English UI, Perimeter Smart-Mirror HUD, Campaign 3 Checkout
-   & GA4 Full-Funnel dataLayer Event Telemetry
+   XIAOMI SMART AI MIRROR - INTERACTIVE JAVASCRIPT ENGINE (v2.3)
+   4 Official AI Features (Virtual Try-On, Mood & Music, Smart Home,
+   AI Personal Assistant) — zero skin-scan references, Perimeter HUD,
+   Campaign 3 Checkout & GA4 Full-Funnel Telemetry
    =================================================================== */
 
 window.dataLayer = window.dataLayer || [];
@@ -78,28 +79,28 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 1,
       name: 'Luxury Rose Gold',
       image: 'assets/mirrors-lineup-rosegold.jpg',
-      header: 'AI Skin Scan',
+      header: 'AI Assistant',
       bodyHtml: `
         <div class="hud-col hud-col-left">
-          <div class="hud-chip skin-chip">
-            <span class="hud-kicker">Hydration</span>
-            <strong class="metric-good">72% Optimal</strong>
+          <div class="hud-chip">
+            <span class="hud-kicker">Next Up • 10:00</span>
+            <strong>Client Review</strong>
           </div>
-          <div class="hud-chip skin-chip">
-            <span class="hud-kicker">Oil / Pores</span>
-            <strong>18% • Clear</strong>
+          <div class="hud-chip subtle">
+            <span class="hud-kicker">Forecast</span>
+            <strong>24°C • Light Coat</strong>
           </div>
         </div>
         <div class="hud-center-clear" aria-hidden="true"></div>
         <div class="hud-col hud-col-right">
-          <div class="hud-chip skin-score-card">
-            <span class="hud-kicker">Skin Score</span>
-            <strong class="score-big">96</strong>
-            <span class="hud-sub">Tip: HA Serum</span>
+          <div class="hud-chip">
+            <span class="hud-kicker">Voice AI</span>
+            <strong>"Ready in 15m"</strong>
+            <span class="hud-sub">Scene Synced</span>
           </div>
         </div>
       `,
-      footerLeft: 'Morning Routine • 4 Steps'
+      footerLeft: 'Morning Briefing • Active'
     },
     {
       id: 2,
@@ -231,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===================================================================
-  // 3. INTERACTIVE 5-FEATURE EXPLORER ON HOMEPAGE (100% ENGLISH + GA4)
+  // 3. INTERACTIVE 4-FEATURE EXPLORER ON HOMEPAGE (100% ENGLISH + GA4)
   // ===================================================================
   const featureButtons = document.querySelectorAll('.mode-tab-btn[data-feature]');
   const featureImg = document.getElementById('feature-dynamic-image');
@@ -254,21 +255,8 @@ document.addEventListener('DOMContentLoaded', () => {
       image: 'assets/hero-lifestyle.jpg',
       gaEvent: 'tryon_mode_select'
     },
-    skin: {
-      tag: 'Feature 2 • Skin Health Diagnostic',
-      title: 'AI Skin Analysis: Daily Clinical Skin Health Tracking',
-      desc: 'Analyze your skin condition every morning with built-in optical sensors: track hydration, oil balance, pore clarity, and early breakout signs alongside real-time local humidity data.',
-      specs: [
-        'Measures moisture, oil levels, pores, and early breakouts',
-        'Adapts daily skincare routines to weather and humidity',
-        'Logs skin barrier progress over weeks and months',
-        'Recommends targeted morning and evening skincare steps'
-      ],
-      image: 'assets/skin-analysis.jpg',
-      gaEvent: 'skin_scan_demo'
-    },
     music: {
-      tag: 'Feature 3 • Audio & Wellness',
+      tag: 'Feature 2 • Audio & Wellness',
       title: 'AI Mood & Music: Soundtracks Matched to Your Vibe',
       desc: 'Automatically curates morning audio playlists based on your mood, weather, and time of day. Control Spotify and Apple Music completely hands-free via dual stereo speakers.',
       specs: [
@@ -277,11 +265,11 @@ document.addEventListener('DOMContentLoaded', () => {
         'Native Spotify and Apple Music integration',
         'Warm, balanced dual stereo acoustic tuning'
       ],
-      image: 'assets/hero-lifestyle.jpg',
-      gaEvent: 'tryon_mode_select'
+      image: 'assets/tabletop-lifestyle.jpg',
+      gaEvent: 'mood_music_demo'
     },
     smarthome: {
-      tag: 'Feature 4 • Mijia Ecosystem',
+      tag: 'Feature 3 • Mijia Ecosystem',
       title: 'Xiaomi Smart Home Sync: Ambient Room Control',
       desc: 'Connects seamlessly with the Xiaomi Mijia ecosystem. Adjust bedroom lighting, air conditioning, and your aroma dispenser by voice while checking live temperature and schedules.',
       specs: [
@@ -290,21 +278,21 @@ document.addEventListener('DOMContentLoaded', () => {
         'Instant morning wake-up and evening wind-down scenes',
         'Auto-wake motion sensor as you approach your vanity'
       ],
-      image: 'assets/feature-overview.png',
-      gaEvent: 'tryon_mode_select'
+      image: 'assets/tabletop-lifestyle.jpg',
+      gaEvent: 'smarthome_sync_demo'
     },
     assistant: {
-      tag: 'Feature 5 • Personal Companion',
+      tag: 'Feature 4 • Personal Companion',
       title: 'AI Personal Assistant: Your Proactive Morning Guide',
-      desc: 'An intelligent companion right on your vanity desk. Recognizes natural voice commands, announces upcoming meetings and classes, and learns your styling and self-care preferences.',
+      desc: 'An intelligent companion right on your vanity desk. Recognizes natural voice commands, announces upcoming meetings and classes, and learns your styling and morning routine preferences.',
       specs: [
         'Hands-free natural voice recognition and replies',
         'Smart reminders for work, classes, and appointments',
-        'Personalized daily outfit and skincare coaching',
+        'Personalized daily outfit and morning routine coaching',
         'Learns your morning habits over time'
       ],
-      image: 'assets/tabletop-lifestyle.jpg',
-      gaEvent: 'tryon_mode_select'
+      image: 'assets/hero-lifestyle.jpg',
+      gaEvent: 'assistant_demo_select'
     }
   };
 
@@ -492,14 +480,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const lower = text.toLowerCase();
         if (lower.includes('try on') || lower.includes('outfit') || lower.includes('clothes')) {
           botBubble.textContent = 'AI Virtual Try-On maps your upper body right on the mirror so you can preview outfits and mix & match styles matched to local weather — with no separate phone app needed.';
-        } else if (lower.includes('skin') || lower.includes('moisture') || lower.includes('pore')) {
-          botBubble.textContent = 'AI Skin Analysis scans hydration, oil balance, pores, and early breakout signs every morning, then adapts your skincare routine to local humidity.';
+        } else if (lower.includes('music') || lower.includes('mood') || lower.includes('spotify')) {
+          botBubble.textContent = 'AI Mood & Music automatically curates Spotify and Apple Music playlists matched to your mood, weather, and time of day with hands-free voice control.';
+        } else if (lower.includes('assistant') || lower.includes('mijia') || lower.includes('smart home')) {
+          botBubble.textContent = 'Your AI Personal Assistant announces daily schedules and weather briefings, while Mijia Smart Home Sync lets you voice-control bedroom lights, AC, and your aroma dispenser.';
         } else if (lower.includes('voucher') || lower.includes('pop-up') || lower.includes('vincom')) {
-          botBubble.textContent = 'Visit our Vincom Center Metropolis (Hanoi) or Landmark 81 (HCMC) Pop-Up Lounges for a free trial and scan the on-glass QR code for a 300,000 VND voucher (code TAPTOGLOW300, valid 48 hours)!';
+          botBubble.textContent = 'Visit our Vincom Center Metropolis (Hanoi) or Landmark 81 (HCMC) Pop-Up Lounges for a free AI Virtual Try-On trial and scan the on-glass QR code for a 300,000 VND voucher (code TAPTOGLOW300, valid 48 hours)!';
         } else if (lower.includes('price') || lower.includes('cost') || lower.includes('bundle') || lower.includes('installment')) {
           botBubble.textContent = 'The Early-Bird Glow Bundle is 4,990,000 VND (15% off 5,890,000 VND MSRP) with a free Xiaomi InFace Cleansing Brush and 24-month 1-to-1 warranty. You can reserve with a 500,000 VND deposit via MoMo, ZaloPay, VietQR, or 0% Fundiin/Kredivo installments.';
         } else {
-          botBubble.textContent = 'Hi! I can help with AI Virtual Try-On, skin analysis, our 4,990,000 VND Early-Bird Glow Bundle, Mijia smart home sync, or booking a Vincom Pop-Up trial slot.';
+          botBubble.textContent = 'Hi! I can help with AI Virtual Try-On, Mood & Music, Mijia Smart Home Sync, AI Personal Assistant, our 4,990,000 VND Early-Bird Glow Bundle, or booking a Vincom Pop-Up trial slot.';
         }
 
         chatBody.appendChild(botBubble);

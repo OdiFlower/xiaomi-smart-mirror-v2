@@ -1995,3 +1995,175 @@ img {
     min-height: 380px;
   }
 }
+
+
+/* ===================================================================
+   V2.2 FULL-BLEED DESKTOP 3D CANVAS + UNCLIPPED PORTRAIT/MOBILE STAGE
+   =================================================================== */
+
+@media (min-width: 993px) and (orientation: landscape) {
+  .mi-store-hero {
+    position: relative;
+    padding-top: 68px;
+    padding-bottom: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .mi-hero-container {
+    position: static;
+    pointer-events: none;
+  }
+
+  .mi-hero-grid {
+    position: static;
+    grid-template-columns: 1fr;
+    min-height: calc(100vh - 90px);
+  }
+
+  .mi-hero-content {
+    position: relative;
+    z-index: 6;
+    max-width: 540px;
+    pointer-events: auto;
+  }
+
+  .mi-3d-stage {
+    position: absolute !important;
+    top: 68px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    height: calc(100% - 68px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    z-index: 1;
+  }
+
+  .mi-slider-pagination {
+    position: relative;
+    z-index: 6;
+    padding-bottom: 18px;
+  }
+
+  .mi-slider-arrow {
+    z-index: 12;
+  }
+}
+
+/* Mobile & Portrait Tablet: 100% screen width, smaller mirrors & compact HUD */
+@media (max-width: 992px), (orientation: portrait) {
+  .mi-store-hero {
+    padding-top: 76px;
+    padding-bottom: 20px;
+    min-height: auto;
+  }
+
+  .mi-hero-container {
+    padding: 12px 0 16px;
+  }
+
+  .mi-hero-content {
+    padding: 0 20px;
+  }
+
+  .mi-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    min-height: auto;
+  }
+
+  .mi-3d-stage {
+    width: 100vw !important;
+    max-width: 100% !important;
+    height: 360px !important;
+    min-height: 330px !important;
+    max-height: 440px !important;
+    margin: 0 !important;
+  }
+}
+
+/* Compact HUD scaling when mirror glass is smaller on phones */
+.mirror-glass-screen.compact-hud {
+  padding: 6px 8px 7px;
+}
+
+.mirror-glass-screen.compact-hud .glass-time-block .glass-time {
+  font-size: 0.68rem;
+}
+
+.mirror-glass-screen.compact-hud .glass-time-block .glass-weather {
+  font-size: 0.44rem;
+}
+
+.mirror-glass-screen.compact-hud .glass-mode-pill {
+  font-size: 0.44rem;
+  padding: 2px 6px;
+}
+
+.mirror-glass-screen.compact-hud .glass-ui-perimeter {
+  grid-template-columns: minmax(48px, auto) 1fr minmax(48px, auto);
+  gap: 4px;
+}
+
+.mirror-glass-screen.compact-hud .hud-center-clear {
+  min-width: 34px;
+}
+
+.mirror-glass-screen.compact-hud .hud-chip {
+  padding: 3px 5px;
+  border-radius: 6px;
+  font-size: 0.42rem;
+}
+
+.mirror-glass-screen.compact-hud .hud-chip strong {
+  font-size: 0.48rem;
+}
+
+.mirror-glass-screen.compact-hud .hud-kicker,
+.mirror-glass-screen.compact-hud .hud-sub {
+  font-size: 0.38rem;
+}
+
+.mirror-glass-screen.compact-hud .score-big {
+  font-size: 0.88rem !important;
+}
+
+.mirror-glass-screen.compact-hud .hud-tryon-dock {
+  padding: 3px 4px;
+  gap: 2px;
+  border-radius: 7px;
+}
+
+.mirror-glass-screen.compact-hud .hud-tryon-dock .tryon-item {
+  width: 16px;
+  height: 16px;
+  font-size: 0.5rem;
+}
+
+.mirror-glass-screen.compact-hud .glass-ui-footer {
+  font-size: 0.42rem;
+  padding: 2px 6px;
+}
+
+/* Crisp single-line mobile navbar */
+@media (max-width: 600px) {
+  .nav-container {
+    padding: 0 14px;
+  }
+  .nav-brand-text {
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+  .nav-cta-btn {
+    padding: 7px 12px !important;
+    font-size: 0.76rem !important;
+    white-space: nowrap;
+  }
+  .nav-actions {
+    gap: 10px;
+  }
+}

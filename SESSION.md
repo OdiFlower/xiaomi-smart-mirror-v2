@@ -1,4 +1,14 @@
 ## 2026-11-30
+`[23:14]` Audited all HTML/JS/image assets for leftover Skin Analysis mentions:
+- Caught `assets/feature-overview.png` still displaying a Vietnamese "AI Skin Analysis" card inside the graphic; replaced its usage on `index.html` with a clean responsive 4-Feature Ecosystem Architecture grid and swapped `blog.html` & `script.js` references to `assets/tabletop-lifestyle.jpg`.
+- Confirmed zero visible Skin Analysis / skin-scan mentions across all 5 pages (`index.html`, `product.html`, `blog.html`, `events.html`, `contact.html`) and `script.js`.
+
+`[21:59]` User reported: "yeah so we eliminated that skin scan feature so might need to fix everything real quick"
+Removed all AI Skin Analysis / skin scan references across the website to align with the 4 official AI features (AI Virtual Try-On, AI Mood & Music, Xiaomi Smart Home Sync, AI Personal Assistant):
+- Updated `index.html`, `product.html`, `events.html`, `blog.html`, and `script.js` to replace the removed skin-scan feature card, interactive tab, blog article, and Pop-Up trial copy with the 4 official AI capabilities.
+- Replaced the Luxury Rose Gold 3D mirror HUD (`AI Skin Scan`) in `script.js` with `AI Assistant` (calendar briefing, weather forecast, and voice scene status).
+- Replaced `skin_scan_demo` GA4 event in `script.js` with `mood_music_demo`, `smarthome_sync_demo`, and `assistant_demo_select`.
+
 `[21:49]` User reported: "The mirrors are too big on the phone screen and it's clipped, just extend its height and width so it fills the whole screen. Like extend all the way through the left too but keep the mirrors on the right still (for web) and the text and buttons overlaying the blank background on the left. And then for the phone one, just make the mirrors and its UI smaller (only for phones or tablet in portrait mode) and make the width fill the full screen width so they'll never clipped again."
 Implemented full-bleed desktop 3D stage and responsive portrait/mobile camera scaling:
 - Desktop (`min-width: 993px` landscape): Expanded `#hero-3d-stage` to fill 100% of the hero width and height below the 68px navbar (`position: absolute; top: 68px; inset: 0`), shifted the Three.js camera horizontally (`shiftX = visibleHalfW * 0.44`) so the 3 mirrors sit on the right half while the left half remains clean white behind `.mi-hero-content` (`z-index: 6`).

@@ -1,8 +1,7 @@
 /**
- * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine (v2)
- * Upgraded studio PBR reflections, brushed anodized metal micro-texture,
- * high-contrast softbox HDRI environment, reflective smoked mirror glass,
- * and smooth drag/click separation with GA4 telemetry.
+ * Xiaomi Smart AI Mirror - Real-Time WebGL 3D Carousel Engine (v2.1)
+ * Full-height studio framing (zero top/bottom clipping), metallic PBR reflections,
+ * smoked mirror glass, and automatic 3D-to-2D glass HUD projection locking.
  */
 
 (function () {
@@ -13,6 +12,13 @@
   let dragDistance = 0;
   let startX = 0;
   let targetRotationY = 0;
+
+  // Mirror geometry constants (shared with HUD 3D-to-2D projection)
+  const MIRROR_WIDTH = 2.88;
+  const MIRROR_HEIGHT = 2.22;
+  const CORNER_RADIUS = 0.38;
+  const RADIAL_OFFSET = 1.82;
+  const CAROUSEL_Y = 0.24;
 
   // Expose drag state so click handler doesn't misfire after dragging
   window.__mirrorWasDragged = false;
@@ -70,7 +76,6 @@
     return shape;
   }
 
-  // Fine brushed anodized aluminum roughness/bump map
   function createBrushedMetalTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
@@ -93,14 +98,12 @@
     return tex;
   }
 
-  // Subtle smoked mirror glass reflection texture with soft diagonal studio sheen
   function createMirrorGlassTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    // Deep smoked optical mirror base
     const baseGrad = ctx.createRadialGradient(256, 235, 30, 256, 256, 330);
     baseGrad.addColorStop(0, '#1D222D');
     baseGrad.addColorStop(0.55, '#12161E');
@@ -108,7 +111,6 @@
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Soft diagonal glass specular reflection streak
     ctx.save();
     ctx.translate(256, 256);
     ctx.rotate(-Math.PI / 5.2);
@@ -124,7 +126,6 @@
     ctx.fillRect(-360, -360, 720, 720);
     ctx.restore();
 
-    // Soft top-edge ambient studio reflection
     const topGlow = ctx.createLinearGradient(0, 0, 0, 140);
     topGlow.addColorStop(0, 'rgba(255, 248, 236, 0.10)');
     topGlow.addColorStop(1, 'rgba(255, 248, 236, 0)');
@@ -136,8 +137,6 @@
     return tex;
   }
 
-  // High-contrast studio photography softbox environment map
-  // Contrast between dark charcoal studio walls and bright white softboxes makes metal look real.
   function createStudioEnvironment(renderer) {
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
@@ -147,19 +146,17 @@
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    // Vertical studio dome gradient with real dark horizon contrast
     const bg = ctx.createLinearGradient(0, 0, 0, 512);
-    bg.addColorStop(0.00, '#F5F7FA'); // Bright ceiling
+    bg.addColorStop(0.00, '#F5F7FA');
     bg.addColorStop(0.18, '#B8C2CE');
-    bg.addColorStop(0.38, '#363D4A'); // Upper studio shadow band
-    bg.addColorStop(0.50, '#1B2028'); // Deep horizon band for crisp metallic reflection
+    bg.addColorStop(0.38, '#363D4A');
+    bg.addColorStop(0.50, '#1B2028');
     bg.addColorStop(0.62, '#3D4450');
-    bg.addColorStop(0.80, '#B5BDC7'); // Tabletop bounce
+    bg.addColorStop(0.80, '#B5BDC7');
     bg.addColorStop(1.00, '#ECEFF4');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Overhead main softbox
     const drawSoftbox = (x, y, w, h, color, blur) => {
       ctx.save();
       ctx.filter = `blur(${blur}px)`;
@@ -170,17 +167,11 @@
 
     drawSoftbox(140, 26, 260, 75, '#FFFFFF', 10);
     drawSoftbox(620, 26, 260, 75, '#FFF8EE', 10);
-
-    // Tall vertical side rim softboxes (create sleek chrome edge highlights)
     drawSoftbox(70, 145, 58, 210, '#FFFFFF', 6);
     drawSoftbox(470, 155, 76, 190, '#F8FAFC', 8);
     drawSoftbox(890, 145, 58, 210, '#FFF5E8', 6);
-
-    // Subtle secondary accent strips
     drawSoftbox(260, 180, 24, 150, 'rgba(255,255,255,0.75)', 4);
     drawSoftbox(720, 180, 24, 150, 'rgba(255,244,230,0.75)', 4);
-
-    // Dark negative-fill panels for sharper metallic separation
     drawSoftbox(170, 195, 55, 130, '#0D1016', 6);
     drawSoftbox(790, 195, 55, 130, '#0D1016', 6);
 
@@ -197,11 +188,6 @@
   function createMirrorUnit(editionConfig, brushedTex, glassTex) {
     const mirrorGroup = new THREE.Group();
 
-    const mirrorWidth = 2.88;
-    const mirrorHeight = 2.22;
-    const cornerRadius = 0.38;
-
-    // 1. Machined Anodized Metallic Material (Physical PBR)
     const metalMat = new THREE.MeshPhysicalMaterial({
       color: editionConfig.metalColor,
       metalness: editionConfig.metalness,
@@ -214,7 +200,6 @@
       envMapIntensity: editionConfig.envMapIntensity
     });
 
-    // Polished chamfer trim accent
     const trimMat = new THREE.MeshPhysicalMaterial({
       color: editionConfig.trimColor,
       metalness: 0.98,
@@ -224,8 +209,8 @@
       envMapIntensity: 2.0
     });
 
-    // 2. Beveled Metallic Outer Frame
-    const frameShape = createRoundedRectShape(mirrorWidth, mirrorHeight, cornerRadius);
+    // Outer metallic frame
+    const frameShape = createRoundedRectShape(MIRROR_WIDTH, MIRROR_HEIGHT, CORNER_RADIUS);
     const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
       depth: 0.14,
       bevelEnabled: true,
@@ -235,11 +220,10 @@
       bevelThickness: 0.055
     });
     frameGeo.center();
-    const frameMesh = new THREE.Mesh(frameGeo, metalMat);
-    mirrorGroup.add(frameMesh);
+    mirrorGroup.add(new THREE.Mesh(frameGeo, metalMat));
 
-    // 3. Sculpted Unibody Rear Housing (visible on left & right flanking mirrors)
-    const backShape = createRoundedRectShape(mirrorWidth * 0.97, mirrorHeight * 0.97, cornerRadius * 0.95);
+    // Unibody rear housing
+    const backShape = createRoundedRectShape(MIRROR_WIDTH * 0.97, MIRROR_HEIGHT * 0.97, CORNER_RADIUS * 0.95);
     const backGeo = new THREE.ExtrudeGeometry(backShape, {
       depth: 0.11,
       bevelEnabled: true,
@@ -253,50 +237,40 @@
     backMesh.position.z = -0.10;
     mirrorGroup.add(backMesh);
 
-    // Rear precision emblem ring + recessed metallic badge
-    const rearRingGeo = new THREE.TorusGeometry(0.20, 0.015, 16, 48);
-    const rearRing = new THREE.Mesh(rearRingGeo, trimMat);
+    const rearRing = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.015, 16, 48), trimMat);
     rearRing.position.set(0, 0.05, -0.22);
     mirrorGroup.add(rearRing);
 
-    const badgeGeo = new THREE.CylinderGeometry(0.185, 0.185, 0.018, 36);
-    const badgeMesh = new THREE.Mesh(badgeGeo, trimMat);
+    const badgeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.018, 36), trimMat);
     badgeMesh.rotation.x = Math.PI / 2;
     badgeMesh.position.set(0, 0.05, -0.215);
     mirrorGroup.add(badgeMesh);
 
-    // 4. Warm CRI 95+ LED Studio Halo Light Strip
-    const haloShape = createRoundedRectShape(mirrorWidth * 0.955, mirrorHeight * 0.945, cornerRadius * 0.92);
-    const haloHole = createRoundedRectShape(mirrorWidth * 0.895, mirrorHeight * 0.880, cornerRadius * 0.84);
+    // Warm CRI 95+ LED Studio Halo Light Strip
+    const haloShape = createRoundedRectShape(MIRROR_WIDTH * 0.955, MIRROR_HEIGHT * 0.945, CORNER_RADIUS * 0.92);
+    const haloHole = createRoundedRectShape(MIRROR_WIDTH * 0.895, MIRROR_HEIGHT * 0.880, CORNER_RADIUS * 0.84);
     haloShape.holes.push(haloHole);
-
-    const haloGeo = new THREE.ShapeGeometry(haloShape, 24);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xFFF7E8,
-      toneMapped: false
-    });
-    const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+    const haloMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(haloShape, 24),
+      new THREE.MeshBasicMaterial({ color: 0xFFF7E8, toneMapped: false })
+    );
     haloMesh.position.z = 0.126;
     mirrorGroup.add(haloMesh);
 
-    // Slim dark inner bezel separating LED halo from optical glass
-    const innerBezelShape = createRoundedRectShape(mirrorWidth * 0.896, mirrorHeight * 0.882, cornerRadius * 0.84);
-    const innerBezelHole = createRoundedRectShape(mirrorWidth * 0.878, mirrorHeight * 0.860, cornerRadius * 0.81);
+    // Slim dark inner bezel
+    const innerBezelShape = createRoundedRectShape(MIRROR_WIDTH * 0.896, MIRROR_HEIGHT * 0.882, CORNER_RADIUS * 0.84);
+    const innerBezelHole = createRoundedRectShape(MIRROR_WIDTH * 0.878, MIRROR_HEIGHT * 0.860, CORNER_RADIUS * 0.81);
     innerBezelShape.holes.push(innerBezelHole);
-    const innerBezelGeo = new THREE.ShapeGeometry(innerBezelShape, 24);
-    const innerBezelMat = new THREE.MeshStandardMaterial({
-      color: 0x0B0D12,
-      metalness: 0.6,
-      roughness: 0.3
-    });
-    const innerBezelMesh = new THREE.Mesh(innerBezelGeo, innerBezelMat);
+    const innerBezelMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(innerBezelShape, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0B0D12, metalness: 0.6, roughness: 0.3 })
+    );
     innerBezelMesh.position.z = 0.1275;
     mirrorGroup.add(innerBezelMesh);
 
-    // 5. Optical Reflective Smoked Mirror Glass
-    const glassShape = createRoundedRectShape(mirrorWidth * 0.88, mirrorHeight * 0.862, cornerRadius * 0.81);
+    // Optical reflective smoked mirror glass
+    const glassShape = createRoundedRectShape(MIRROR_WIDTH * 0.88, MIRROR_HEIGHT * 0.862, CORNER_RADIUS * 0.81);
     const glassGeo = new THREE.ShapeGeometry(glassShape, 24);
-    // Normalize UVs to [0, 1] so our radial/diagonal glass texture maps cleanly across the mirror
     glassGeo.computeBoundingBox();
     const bb = glassGeo.boundingBox;
     const pos = glassGeo.attributes.position;
@@ -323,26 +297,22 @@
     glassMesh.position.z = 0.129;
     mirrorGroup.add(glassMesh);
 
-    // 6. Machined Tabletop Stem, Collar & Weighted Pedestal Base
-    const stemGeo = new THREE.CylinderGeometry(0.075, 0.105, 0.82, 36);
-    const stemMesh = new THREE.Mesh(stemGeo, metalMat);
-    stemMesh.position.set(0, -(mirrorHeight / 2 + 0.32), -0.02);
+    // Stem, collar & weighted pedestal base
+    const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.105, 0.82, 36), metalMat);
+    stemMesh.position.set(0, -(MIRROR_HEIGHT / 2 + 0.32), -0.02);
     mirrorGroup.add(stemMesh);
 
-    const collarGeo = new THREE.CylinderGeometry(0.135, 0.155, 0.06, 36);
-    const collarMesh = new THREE.Mesh(collarGeo, trimMat);
-    collarMesh.position.set(0, -(mirrorHeight / 2 + 0.66), -0.02);
+    const collarMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.155, 0.06, 36), trimMat);
+    collarMesh.position.set(0, -(MIRROR_HEIGHT / 2 + 0.66), -0.02);
     mirrorGroup.add(collarMesh);
 
-    const baseGeo = new THREE.CylinderGeometry(0.14, 0.76, 0.10, 56);
-    const baseMesh = new THREE.Mesh(baseGeo, metalMat);
-    baseMesh.position.set(0, -(mirrorHeight / 2 + 0.72), -0.02);
+    const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.76, 0.10, 56), metalMat);
+    baseMesh.position.set(0, -(MIRROR_HEIGHT / 2 + 0.72), -0.02);
     mirrorGroup.add(baseMesh);
 
-    const baseRimGeo = new THREE.TorusGeometry(0.755, 0.012, 12, 64);
-    const baseRim = new THREE.Mesh(baseRimGeo, trimMat);
+    const baseRim = new THREE.Mesh(new THREE.TorusGeometry(0.755, 0.012, 12, 64), trimMat);
     baseRim.rotation.x = Math.PI / 2;
-    baseRim.position.set(0, -(mirrorHeight / 2 + 0.765), -0.02);
+    baseRim.position.set(0, -(MIRROR_HEIGHT / 2 + 0.765), -0.02);
     mirrorGroup.add(baseRim);
 
     return mirrorGroup;
@@ -363,6 +333,44 @@
     return new THREE.CanvasTexture(canvas);
   }
 
+  // Project the exact 3D front-mirror glass plane into 2D CSS coordinates
+  // so the HUD always fits cleanly inside the glass with bottom clearance.
+  function syncGlassOverlayBounds() {
+    const container = document.getElementById('hero-3d-stage');
+    const overlay = document.getElementById('mirror-glass-screen');
+    if (!container || !overlay || !camera) return;
+
+    camera.updateMatrixWorld();
+
+    const glassZ = RADIAL_OFFSET + 0.129;
+    const halfW = MIRROR_WIDTH * 0.405;
+    const topY = CAROUSEL_Y + MIRROR_HEIGHT * 0.405;
+    // Slight upward lift at bottom so the music bar stays well inside the glass
+    const bottomY = CAROUSEL_Y - MIRROR_HEIGHT * 0.375;
+
+    const tl = new THREE.Vector3(-halfW, topY, glassZ).project(camera);
+    const tr = new THREE.Vector3(halfW, topY, glassZ).project(camera);
+    const bl = new THREE.Vector3(-halfW, bottomY, glassZ).project(camera);
+    const br = new THREE.Vector3(halfW, bottomY, glassZ).project(camera);
+
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    const leftPx = ((Math.max(tl.x, bl.x) + 1) / 2) * w;
+    const rightPx = ((Math.min(tr.x, br.x) + 1) / 2) * w;
+    const topPx = ((1 - Math.min(tl.y, tr.y)) / 2) * h;
+    const bottomPx = ((1 - Math.max(bl.y, br.y)) / 2) * h;
+
+    const boxW = Math.max(180, rightPx - leftPx);
+    const boxH = Math.max(150, bottomPx - topPx);
+
+    overlay.style.left = `${leftPx}px`;
+    overlay.style.top = `${topPx}px`;
+    overlay.style.width = `${boxW}px`;
+    overlay.style.height = `${boxH}px`;
+    overlay.style.transform = 'none';
+  }
+
   function initThreeStage() {
     const container = document.getElementById('hero-3d-stage');
     if (!container) return;
@@ -372,15 +380,16 @@
       return;
     }
 
-    const width = container.clientWidth || 760;
-    const height = container.clientHeight || 424;
+    const width = container.clientWidth || 720;
+    const height = container.clientHeight || 600;
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xFFFFFF);
 
-    camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
-    camera.position.set(0, -0.58, 5.72);
-    camera.lookAt(0, 0.34, 0);
+    // Camera framed cleanly so top frame + full pedestal base + shadow fit with zero clipping
+    camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
+    camera.position.set(0, -0.34, 6.75);
+    camera.lookAt(0, -0.05, 0);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
@@ -402,9 +411,8 @@
       wrapper.appendChild(renderer.domElement);
     }
 
-    // Studio Lighting Rig (balanced so reflections stay crisp without washing out metal)
-    const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xD8DEE9, 0.55);
-    scene.add(hemiLight);
+    // Balanced Studio Lighting Rig
+    scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD8DEE9, 0.55));
 
     const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.55);
     keyLight.position.set(4.5, 5.5, 4.5);
@@ -419,7 +427,7 @@
     scene.add(fillLight);
 
     carouselGroup = new THREE.Group();
-    carouselGroup.position.set(0, 0.42, 0);
+    carouselGroup.position.set(0, CAROUSEL_Y, 0);
     scene.add(carouselGroup);
 
     const shadowGeo = new THREE.PlaneGeometry(7.6, 7.6);
@@ -430,26 +438,27 @@
     });
     const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
     shadowMesh.rotation.x = -Math.PI / 2;
-    shadowMesh.position.y = -1.40;
+    shadowMesh.position.y = CAROUSEL_Y - (MIRROR_HEIGHT / 2 + 0.79);
     scene.add(shadowMesh);
 
     const brushedTex = createBrushedMetalTexture();
     const glassTex = createMirrorGlassTexture();
-    const radialOffset = 1.82;
 
     EDITION_MATERIALS.forEach((config, i) => {
       const angle = (i * 2 * Math.PI) / 3;
       const unit = createMirrorUnit(config, brushedTex, glassTex);
 
       unit.position.set(
-        Math.sin(angle) * radialOffset,
+        Math.sin(angle) * RADIAL_OFFSET,
         0,
-        Math.cos(angle) * radialOffset
+        Math.cos(angle) * RADIAL_OFFSET
       );
       unit.rotation.y = angle;
-
       carouselGroup.add(unit);
     });
+
+    // Lock HUD overlay to the exact projected front glass bounds
+    syncGlassOverlayBounds();
 
     // Interactive Drag / Swipe with click-guard
     const dom = renderer.domElement;
@@ -519,6 +528,7 @@
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
+    syncGlassOverlayBounds();
   }
 
   function snapToNearestEdition() {

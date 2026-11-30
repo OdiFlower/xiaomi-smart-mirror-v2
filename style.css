@@ -1910,3 +1910,88 @@ img {
     padding: 8px 10px;
   }
 }
+
+
+/* ===================================================================
+   V2.1 FULL-HEIGHT 3D HERO STAGE & NON-CLIPPING PERIMETER HUD
+   =================================================================== */
+
+.mi-store-hero {
+  padding-top: 68px; /* Starts cleanly right below the 68px fixed navbar */
+  padding-bottom: 16px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.mi-hero-container {
+  width: 100%;
+  padding: 10px 48px 16px;
+}
+
+.mi-hero-grid {
+  grid-template-columns: 0.95fr 1.15fr;
+  min-height: calc(100vh - 115px);
+  align-items: center;
+  gap: 20px;
+}
+
+.mi-3d-stage {
+  aspect-ratio: auto !important;
+  max-width: 100%;
+  height: calc(100vh - 125px);
+  min-height: 520px;
+  max-height: 760px;
+}
+
+.mirror-glass-screen {
+  padding: 10px 14px 12px;
+  overflow: visible;
+  justify-content: space-between;
+}
+
+.mi-3d-stage.rotating .mirror-glass-screen {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.glass-ui-perimeter {
+  padding: 2px 0 4px;
+  align-items: center;
+}
+
+.hud-col {
+  gap: 5px;
+}
+
+.hud-tryon-dock {
+  padding: 4px 5px;
+  gap: 3px;
+}
+
+.hud-tryon-dock .tryon-item {
+  width: 21px;
+  height: 21px;
+  font-size: 0.64rem;
+}
+
+.glass-ui-footer {
+  margin-top: 2px;
+  padding: 3px 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 992px) {
+  .mi-store-hero {
+    min-height: auto;
+    padding-top: 84px;
+  }
+  .mi-hero-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .mi-3d-stage {
+    height: 440px;
+    min-height: 380px;
+  }
+}

@@ -1,4 +1,10 @@
 ## 2026-11-30
+`[21:33]` User reported: "why is the top and bottom got cut off, could you extend the 3D scene height so it fill up the whole page vertically (and not overlaying the header ofc). Also move the UI for Glacial Silver up a bit, the music play there is being cut off as well"
+Extended 3D stage framing and added automatic 3D-to-2D HUD glass projection:
+- Updated `style.css` so `.mi-store-hero` starts cleanly below the 68px navbar (`padding-top: 68px; min-height: 100vh`) and `.mi-3d-stage` fills the vertical hero height (`height: calc(100vh - 125px); min-height: 520px; max-height: 760px`, removing the restrictive `1376/768` aspect-ratio crop).
+- Adjusted Three.js camera framing in `mirror3d.js` (`fov: 36`, `position: (0, -0.34, 6.75)`, `lookAt: (0, -0.05, 0)`) so the full top bezel, pedestal stem, weighted base, and contact shadow fit with zero clipping.
+- Added `syncGlassOverlayBounds()` in `mirror3d.js` to project the exact 3D front-mirror glass plane into 2D CSS coordinates on load and resize, lifting the bottom edge slightly and tightening vertical HUD spacing so the Glacial Silver music player bar (`Good Days • SZA`) sits cleanly inside the glass without clipping.
+
 `[21:05]` Duplicated repository to `https://github.com/OdiFlower/xiaomi-smart-mirror-v2` and completed v2 visual, language, and Campaign 3 overhaul:
 - Upgraded `mirror3d.js` from flat matte-looking shading to physically calibrated anodized metallic PBR materials (`MeshPhysicalMaterial` with brushed-metal roughness/bump texture, zero emissive washout, high-contrast studio softbox PMREM environment reflections, smoked reflective mirror glass with diagonal specular sheen, and drag-vs-click guard).
 - Redesigned `.mirror-glass-screen` in `index.html`, `style.css`, and `script.js` from a narrow 27%-wide centered box to a full-glass perimeter HUD (`width: 50%`, `height: 55%`) with compact widgets anchored to the outer edges/corners and an open, unobstructed center space for the user's reflection.

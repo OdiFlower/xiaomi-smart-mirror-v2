@@ -1,4 +1,10 @@
 ## 2026-11-30
+`[21:49]` User reported: "The mirrors are too big on the phone screen and it's clipped, just extend its height and width so it fills the whole screen. Like extend all the way through the left too but keep the mirrors on the right still (for web) and the text and buttons overlaying the blank background on the left. And then for the phone one, just make the mirrors and its UI smaller (only for phones or tablet in portrait mode) and make the width fill the full screen width so they'll never clipped again."
+Implemented full-bleed desktop 3D stage and responsive portrait/mobile camera scaling:
+- Desktop (`min-width: 993px` landscape): Expanded `#hero-3d-stage` to fill 100% of the hero width and height below the 68px navbar (`position: absolute; top: 68px; inset: 0`), shifted the Three.js camera horizontally (`shiftX = visibleHalfW * 0.44`) so the 3 mirrors sit on the right half while the left half remains clean white behind `.mi-hero-content` (`z-index: 6`).
+- Phone & Portrait Tablet (`<= 992px` or `orientation: portrait`): Set `#hero-3d-stage` to 100% full screen width (`width: 100vw`) and added dynamic camera pullback (`neededZForWidth = 2.85 / (tanHalfFov * aspect)`) in `mirror3d.js` so all 3 mirrors and pedestals fit with zero horizontal or vertical clipping.
+- Added `.compact-hud` class (auto-toggled when projected glass width `< 260px`) in `mirror3d.js` and `style.css` to scale down HUD chips, fonts, and the wardrobe dock on phones, plus single-line mobile navbar styling.
+
 `[21:33]` User reported: "why is the top and bottom got cut off, could you extend the 3D scene height so it fill up the whole page vertically (and not overlaying the header ofc). Also move the UI for Glacial Silver up a bit, the music play there is being cut off as well"
 Extended 3D stage framing and added automatic 3D-to-2D HUD glass projection:
 - Updated `style.css` so `.mi-store-hero` starts cleanly below the 68px navbar (`padding-top: 68px; min-height: 100vh`) and `.mi-3d-stage` fills the vertical hero height (`height: calc(100vh - 125px); min-height: 520px; max-height: 760px`, removing the restrictive `1376/768` aspect-ratio crop).

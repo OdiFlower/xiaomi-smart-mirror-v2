@@ -1,4 +1,8 @@
 ## 2026-11-30
+`[23:28]` Replaced duplicate lifestyle images across all pages with 5 unique new photos:
+- Added `assets/mirror-tryon-outfit.jpg`, `assets/mirror-mood-music.jpg`, `assets/mirror-smarthome.jpg`, `assets/mirror-assistant.jpg`, and `assets/mirror-product-hero.jpg`.
+- Assigned distinct images to every card on `blog.html`, every tab in `script.js` (`index.html`), the hero on `product.html`, and the Pop-Up card on `events.html` so no image repeats on any page.
+
 `[23:14]` Audited all HTML/JS/image assets for leftover Skin Analysis mentions:
 - Caught `assets/feature-overview.png` still displaying a Vietnamese "AI Skin Analysis" card inside the graphic; replaced its usage on `index.html` with a clean responsive 4-Feature Ecosystem Architecture grid and swapped `blog.html` & `script.js` references to `assets/tabletop-lifestyle.jpg`.
 - Confirmed zero visible Skin Analysis / skin-scan mentions across all 5 pages (`index.html`, `product.html`, `blog.html`, `events.html`, `contact.html`) and `script.js`.

@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Native Spotify and Apple Music integration',
         'Warm, balanced dual stereo acoustic tuning'
       ],
-      image: 'assets/tabletop-lifestyle.jpg',
+      image: 'assets/mirror-mood-music.jpg',
       gaEvent: 'mood_music_demo'
     },
     smarthome: {
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Instant morning wake-up and evening wind-down scenes',
         'Auto-wake motion sensor as you approach your vanity'
       ],
-      image: 'assets/tabletop-lifestyle.jpg',
+      image: 'assets/mirror-smarthome.jpg',
       gaEvent: 'smarthome_sync_demo'
     },
     assistant: {
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Personalized daily outfit and morning routine coaching',
         'Learns your morning habits over time'
       ],
-      image: 'assets/hero-lifestyle.jpg',
+      image: 'assets/mirror-assistant.jpg',
       gaEvent: 'assistant_demo_select'
     }
   };

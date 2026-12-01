@@ -2215,3 +2215,44 @@ html, body {
     right: 10px !important;
   }
 }
+
+
+/* ===================================================================
+   V2.5 RESPONSIVE 1-COLUMN STACKING ON PHONES & PORTRAIT TABLETS
+   (Desktop & Landscape iPad keep 2x2 / multi-column grid layouts)
+   =================================================================== */
+
+@media (min-width: 993px) and (orientation: landscape) {
+  .feature-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 992px), (orientation: portrait) {
+  .feature-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .container > div[style*="grid-template-columns"],
+  .container > div > div[style*="grid-template-columns"],
+  form[data-interactive="true"] > div[style*="grid-template-columns"],
+  #blog-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+}
+
+@media (max-width: 992px), (orientation: portrait) {
+  .container > div[style*="grid-template-columns"] > img {
+    width: 100% !important;
+    height: 240px !important;
+    max-height: 260px !important;
+    object-fit: cover !important;
+    order: -1;
+  }
+  .container > div[style*="grid-template-columns"] > div[style*="padding: 48px"],
+  .container > div > div[style*="padding: 44px"] {
+    padding: 24px !important;
+  }
+}

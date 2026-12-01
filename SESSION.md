@@ -1,4 +1,9 @@
 ## 2026-12-01
+`[10:17]` User reported: "These box are not fitting the screen. I think that in case of phone screen or portrait mode tablets, you should make these box show one by one as you scroll down, not two boxes in one row. The four boxes that we are doing now should just be for like desktop screen or something like that or the iPad screen in landscape mode."
+Fixed responsive card stacking across phones and portrait tablets:
+- Removed inline `grid-template-columns: repeat(2, 1fr)` from `.feature-cards-grid` in `index.html`.
+- Added media rules in `style.css` so `.feature-cards-grid` (and multi-column grids across `product.html`, `blog.html`, `events.html`, and `contact.html`) stack cleanly as 1 column (`1fr`) on phones and portrait tablets (`max-width: 992px` or `orientation: portrait`), while keeping the 2×2 / multi-column layout on desktop and landscape iPad screens.
+
 `[09:28]` User reported: "When I drag right it showed this extra space on the right, it's not strictly staying inside that phone screen... maybe just put in a right and left arrow for them to click that for rotating back and forth, no more dragging"
 Disabled 3D canvas dragging, locked mobile horizontal viewport, and enabled mobile rotation arrows:
 - Removed mouse/touch drag listeners from `mirror3d.js` and stage click-to-rotate from `script.js`; updated hint copy in `index.html` to reference arrows and finish chips.

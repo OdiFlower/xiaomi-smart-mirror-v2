@@ -223,13 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  if (heroStage) {
-    heroStage.addEventListener('click', () => {
-      if (window.__mirrorWasDragged) return;
-      const newIndex = (currentEditionIndex + 1) % editionsData.length;
-      updateEdition(newIndex);
-    });
-  }
+
 
   // ===================================================================
   // 3. INTERACTIVE 4-FEATURE EXPLORER ON HOMEPAGE (100% ENGLISH + GA4)

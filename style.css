@@ -2167,3 +2167,51 @@ img {
     gap: 10px;
   }
 }
+
+
+/* ===================================================================
+   V2.4 STRICT MOBILE VIEWPORT LOCK + VISIBLE LEFT/RIGHT ROTATE ARROWS
+   =================================================================== */
+
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+
+#three-canvas,
+#three-canvas:active {
+  cursor: default !important;
+}
+
+@media (max-width: 992px), (orientation: portrait) {
+  .mi-store-hero {
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+
+  .mi-3d-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .mi-slider-arrow {
+    display: flex !important;
+    top: auto !important;
+    bottom: 205px !important;
+    transform: none !important;
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 1.4rem !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+    z-index: 15 !important;
+  }
+
+  .mi-slider-arrow.prev {
+    left: 10px !important;
+  }
+
+  .mi-slider-arrow.next {
+    right: 10px !important;
+  }
+}

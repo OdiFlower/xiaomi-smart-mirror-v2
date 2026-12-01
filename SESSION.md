@@ -1,3 +1,10 @@
+## 2026-12-01
+`[09:28]` User reported: "When I drag right it showed this extra space on the right, it's not strictly staying inside that phone screen... maybe just put in a right and left arrow for them to click that for rotating back and forth, no more dragging"
+Disabled 3D canvas dragging, locked mobile horizontal viewport, and enabled mobile rotation arrows:
+- Removed mouse/touch drag listeners from `mirror3d.js` and stage click-to-rotate from `script.js`; updated hint copy in `index.html` to reference arrows and finish chips.
+- Added strict `overflow-x: hidden; max-width: 100%` on `html, body` and `.mi-store-hero` (replacing `100vw` with `100%`) so iOS Safari cannot pan sideways.
+- Overrode `.mi-slider-arrow { display: none; }` on mobile/portrait in `style.css` so compact left/right arrows (`‹` / `›`) appear alongside the 3D mirror for tapping back and forth, and pulled mobile camera distance slightly (`3.05`) to leave clean edge margin.
+
 ## 2026-11-30
 `[23:28]` Replaced duplicate lifestyle images across all pages with 5 unique new photos:
 - Added `assets/mirror-tryon-outfit.jpg`, `assets/mirror-mood-music.jpg`, `assets/mirror-smarthome.jpg`, `assets/mirror-assistant.jpg`, and `assets/mirror-product-hero.jpg`.

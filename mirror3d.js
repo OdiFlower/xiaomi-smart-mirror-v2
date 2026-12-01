@@ -338,7 +338,7 @@
 
     if (isPortraitOrMobile) {
       // Ensure full 3-mirror horizontal span (~5.55 world units) fits inside viewport width
-      const neededZForWidth = 2.85 / (tanHalfFov * aspect);
+      const neededZForWidth = 3.05 / (tanHalfFov * aspect);
       const camZ = Math.max(7.2, Math.min(11.5, neededZForWidth));
       camera.position.set(0, -0.32, camZ);
       camera.lookAt(0, -0.06, 0);
@@ -477,61 +477,6 @@
 
     syncGlassOverlayBounds();
 
-    const dom = renderer.domElement;
-    dom.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      dragDistance = 0;
-      startX = e.clientX;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      const deltaX = e.clientX - startX;
-      dragDistance += Math.abs(deltaX);
-      startX = e.clientX;
-      carouselGroup.rotation.y += deltaX * 0.006;
-      targetRotationY = carouselGroup.rotation.y;
-      syncActiveColorFromRotation();
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      window.__mirrorWasDragged = dragDistance > 6;
-      if (window.__mirrorWasDragged) {
-        setTimeout(() => { window.__mirrorWasDragged = false; }, 120);
-      }
-      snapToNearestEdition();
-    });
-
-    dom.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        isDragging = true;
-        dragDistance = 0;
-        startX = e.touches[0].clientX;
-      }
-    }, { passive: true });
-
-    window.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      const deltaX = e.touches[0].clientX - startX;
-      dragDistance += Math.abs(deltaX);
-      startX = e.touches[0].clientX;
-      carouselGroup.rotation.y += deltaX * 0.007;
-      targetRotationY = carouselGroup.rotation.y;
-      syncActiveColorFromRotation();
-    }, { passive: true });
-
-    window.addEventListener('touchend', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      window.__mirrorWasDragged = dragDistance > 6;
-      if (window.__mirrorWasDragged) {
-        setTimeout(() => { window.__mirrorWasDragged = false; }, 120);
-      }
-      snapToNearestEdition();
-    });
-
     window.addEventListener('resize', onWindowResize);
     animate();
   }
@@ -583,7 +528,7 @@
   function animate() {
     requestAnimationFrame(animate);
 
-    if (carouselGroup && !isDragging) {
+    if (carouselGroup) {
       carouselGroup.rotation.y += (targetRotationY - carouselGroup.rotation.y) * 0.14;
     }
 

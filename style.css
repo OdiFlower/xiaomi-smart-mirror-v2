@@ -2234,6 +2234,11 @@ html, body {
     gap: 20px !important;
   }
 
+  section {
+    overflow-x: hidden;
+  }
+
+  .container[style*="grid-template-columns"],
   .container > div[style*="grid-template-columns"],
   .container > div > div[style*="grid-template-columns"],
   form[data-interactive="true"] > div[style*="grid-template-columns"],

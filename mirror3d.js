@@ -476,6 +476,7 @@
     });
 
     syncGlassOverlayBounds();
+    container.classList.add('webgl-ready');
 
     window.addEventListener('resize', onWindowResize);
     animate();

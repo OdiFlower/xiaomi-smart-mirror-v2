@@ -2261,3 +2261,22 @@ html, body {
     padding: 24px !important;
   }
 }
+
+
+/* ===================================================================
+   V2.6 CLEAN WEBGL FADE-IN (ZERO FALLBACK IMAGE FLASH ON RELOAD)
+   =================================================================== */
+
+#hero-3d-stage:not(.webgl-ready) .mirror-glass-screen {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+#hero-3d-stage.webgl-ready #three-canvas {
+  animation: mirrorFadeIn 0.35s ease-out both;
+}
+
+@keyframes mirrorFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

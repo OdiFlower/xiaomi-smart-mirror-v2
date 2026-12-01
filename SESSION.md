@@ -1,4 +1,8 @@
 ## 2026-12-01
+`[10:44]` Removed legacy 2D fallback image flash on page reload:
+- Removed `#stage-bg-image` (`assets/mirrors-lineup-silver.jpg`) from `index.html`.
+- Updated `mirror3d.js` and `style.css` to add `.webgl-ready` once Three.js initializes and HUD bounds project, smoothly fading in the 3D mirrors and HUD together with zero loading flash.
+
 `[10:17]` User reported: "These box are not fitting the screen. I think that in case of phone screen or portrait mode tablets, you should make these box show one by one as you scroll down, not two boxes in one row. The four boxes that we are doing now should just be for like desktop screen or something like that or the iPad screen in landscape mode."
 Fixed responsive card stacking across phones and portrait tablets:
 - Removed inline `grid-template-columns: repeat(2, 1fr)` from `.feature-cards-grid` in `index.html`.

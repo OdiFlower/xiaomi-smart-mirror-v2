@@ -1,3 +1,6 @@
+## 2026-12-03
+`[10:02]` Replaced the hero image on `product.html` with a seamless looping `<video>` (`assets/gemini_generated_video_0fd82b02.mp4`, `autoplay loop muted playsinline`, with `assets/mirror-product-hero.jpg` as poster fallback).
+
 ## 2026-12-01
 `[10:44]` Removed legacy 2D fallback image flash on page reload:
 - Removed `#stage-bg-image` (`assets/mirrors-lineup-silver.jpg`) from `index.html`.
